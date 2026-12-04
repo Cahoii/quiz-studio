@@ -1,0 +1,2668 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Quiz Studio — Ôn tập bằng hình ảnh</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;
+  --text:#edf3fc;--muted:#91a2bb;--accent:#7c9cff;--accent2:#587be5;
+  --green:#22c55e;--green-bg:#123b2b;--yellow:#f5c451;--yellow-bg:#493815;
+  --red:#f87171;--red-bg:#481f27;--blue-bg:#20365f;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% -10%,#1a2b49 0,transparent 38%),var(--bg);color:var(--text);min-height:100vh}
+button,select,input{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.88);backdrop-filter:blur(16px);border-bottom:1px solid rgba(145,162,187,.15)}
+.topbar-inner{max-width:1540px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#8aa7ff,#526fda);display:grid;place-items:center;color:#081225;font-weight:900;font-size:19px;box-shadow:0 7px 22px #4c6ed044}
+.brand h1{font-size:16px;margin:0 0 2px;letter-spacing:.2px}
+.brand p{font-size:11px;color:var(--muted);margin:0}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);background:#17253a;transition:.16s ease;font-size:13px;font-weight:650}
+.btn:hover{background:#223651;border-color:#526b91;transform:translateY(-1px)}
+.btn.primary{background:var(--accent2);border-color:#7895ff;color:white}
+.btn.primary:hover{background:#6b88f3}
+.btn.ghost{background:transparent}
+.btn.danger{color:#ffaaaa}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.shell{max-width:1540px;margin:0 auto;padding:20px 22px 36px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:linear-gradient(145deg,#15243a,#111c2c);border:1px solid var(--line);border-radius:13px;padding:12px 14px;min-height:68px}
+.stat .label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.stat .value{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.stat .value.green{color:var(--green)}.stat .value.yellow{color:var(--yellow)}.stat .value.red{color:var(--red)}
+.layout{display:block}
+.panel{background:linear-gradient(155deg,rgba(22,35,55,.97),rgba(17,28,44,.97));border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 35px rgba(0,0,0,.13)}
+.muted{color:var(--muted)}
+.small{font-size:11px}
+.progress-track{height:7px;border-radius:99px;background:#26364c;overflow:hidden;margin:0;flex:1;min-width:90px;transition:background .25s}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6487ff,#31c48d);border-radius:99px;transition:width .2s,background .25s}
+.filter-select{background:#101a2a;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:11px;font-weight:650;max-width:190px}
+body.has-dock .shell{padding-bottom:148px}
+body.has-dock.dock-collapsed .shell{padding-bottom:84px}
+body.has-dock .toast{bottom:138px}
+body.has-dock.dock-collapsed .toast{bottom:76px}
+.question-dock{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;width:min(1496px,calc(100vw - 24px));background:rgba(15,24,39,.94);backdrop-filter:blur(16px);border:1px solid #354b6d;border-radius:16px;box-shadow:0 18px 45px rgba(0,0,0,.45);padding:11px 15px 10px;transition:padding .16s ease,border-color .25s ease,box-shadow .25s ease}
+.question-dock.collapsed{padding:9px 14px}
+.question-dock.collapsed.feedback-correct{border-color:rgba(34,197,94,.65);box-shadow:0 12px 34px rgba(22,163,74,.22)}
+.question-dock.collapsed.feedback-correct .progress-track{background:rgba(34,197,94,.22)}
+.question-dock.collapsed.feedback-correct .progress-fill{background:linear-gradient(90deg,#16a34a,#4ade80)}
+.question-dock.collapsed.feedback-partial{border-color:rgba(245,196,81,.65);box-shadow:0 12px 34px rgba(217,119,6,.22)}
+.question-dock.collapsed.feedback-partial .progress-track{background:rgba(245,196,81,.22)}
+.question-dock.collapsed.feedback-partial .progress-fill{background:linear-gradient(90deg,#d97706,#facc15)}
+.question-dock.collapsed.feedback-wrong{border-color:rgba(248,113,113,.65);box-shadow:0 12px 34px rgba(220,38,38,.22)}
+.question-dock.collapsed.feedback-wrong .progress-track{background:rgba(248,113,113,.22)}
+.question-dock.collapsed.feedback-wrong .progress-fill{background:linear-gradient(90deg,#dc2626,#f87171)}
+.question-dock.collapsed .dock-body,.question-dock.collapsed .dock-filter-wrap{display:none}
+.dock-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dock-progress{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}
+.dock-progress-label{font-size:11px;font-weight:750;color:#d6e2f5;white-space:nowrap}
+.dock-progress-meta{font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.dock-actions{display:flex;align-items:center;gap:8px;flex:none}
+.dock-toggle{border:1px solid #354b6d;background:#17263d;color:#dce6f5;border-radius:9px;padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap;transition:.14s}
+.dock-toggle:hover{border-color:#7c9cff;background:#213655;color:#fff}
+.dock-body{margin-top:9px;border-top:1px solid rgba(145,162,187,.14);padding-top:8px}
+.question-grid{display:flex;flex-wrap:nowrap;align-items:center;gap:7px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 6px;scrollbar-width:thin;scrollbar-color:#3a5175 transparent}
+.question-grid::-webkit-scrollbar{height:6px}
+.question-grid::-webkit-scrollbar-thumb{background:#3a5175;border-radius:99px}
+.question-grid::-webkit-scrollbar-track{background:transparent}
+.qn{position:relative;flex:0 0 auto;min-width:40px;height:36px;border:1px solid #33445d;background:#1a2a40;color:#c7d4e7;border-radius:9px;padding:0 10px;font-size:11px;font-weight:750;display:inline-flex;align-items:center;justify-content:center}
+.qn:hover{border-color:#9bb2ff}
+.qn.current{outline:2px solid #90a8ff;outline-offset:1px;background:#314a78;color:white}
+.qn.correct{background:var(--green-bg);border-color:#287b52;color:#8cf0b5}
+.qn.partial{background:var(--yellow-bg);border-color:#94752b;color:#ffdc81}
+.qn.wrong{background:var(--red-bg);border-color:#93414a;color:#ffb0b0}
+.qn.unkeyed{border-style:dashed;color:#c2b4ff}
+.qn.pending{background:var(--blue-bg);border-color:#5577bc}
+.dock-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;flex-wrap:wrap}
+.dock-foot .legend{margin-top:0}
+.workspace{min-width:0}
+.workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:2px 2px 13px;flex-wrap:wrap}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.1px;color:#91a8d1;font-weight:800;margin-bottom:5px}
+.question-title{font-size:20px;font-weight:800;letter-spacing:-.45px;margin:0;overflow-wrap:anywhere}
+.question-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.status{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:99px;font-size:11px;font-weight:750;white-space:nowrap;background:#18263a;color:#b8c7dc}
+.status.correct{background:var(--green-bg);border-color:#287b52;color:#8cf0b5}
+.status.partial{background:var(--yellow-bg);border-color:#94752b;color:#ffdc81}
+.status.wrong{background:var(--red-bg);border-color:#93414a;color:#ffb0b0}
+.status.pending{background:var(--blue-bg);border-color:#5577bc;color:#c5d6ff}
+.status.unkeyed{background:#30284a;border-color:#66539a;color:#d3c6ff}
+.workspace-grid{display:grid;grid-template-columns:168px minmax(0,1fr);gap:12px;align-items:stretch}
+.image-panel{padding:12px;min-width:0}
+.image-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 2px 10px;flex-wrap:wrap}
+.image-toolbar-left{display:flex;align-items:center;gap:8px;min-width:0}
+.image-toolbar span{font-size:11px;color:var(--muted)}
+.image-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.img-btn{border:1px solid #324663;background:#162439;color:#d6e2f5;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;line-height:1.2;transition:.14s}
+.img-btn:hover{border-color:#7c9cff;background:#213554;color:#fff}
+.img-btn.active{background:#1f3860;border-color:#7c9cff;color:#cfe0ff}
+.img-readout{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums;color:#cfe0ff;background:#0f1a2b;border:1px solid #2b3e5a;border-radius:8px;padding:4px 8px;min-width:48px;text-align:center}
+.image-stage{min-height:390px;height:min(67vh,760px);display:grid;place-items:center;background:#f5f7fb;border-radius:11px;overflow:hidden;position:relative;cursor:grab;user-select:none;touch-action:none}
+.image-stage.dragging{cursor:grabbing}
+.image-viewport{width:100%;height:100%;display:grid;place-items:center;transform-origin:center center;will-change:transform}
+.question-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;pointer-events:none;user-select:none}
+.image-floating-nav{position:absolute;left:12px;bottom:12px;z-index:5;display:flex;align-items:center;gap:8px}
+.image-floating-nav .btn{padding:8px 13px;border-radius:10px;font-size:12px;font-weight:750;background:rgba(15,24,39,.86);backdrop-filter:blur(10px);border:1px solid rgba(124,156,255,.38);color:#edf3fc;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.image-floating-nav .btn:hover:not(:disabled){background:rgba(28,44,72,.95);border-color:#8faeff}
+.image-floating-nav .btn.next{background:rgba(49,75,125,.92);border-color:#7c9cff;color:#fff}
+.image-floating-nav .btn.next:hover:not(:disabled){background:rgba(63,94,154,.96)}
+.image-floating-nav .btn.success{background:rgba(24,121,78,.94);border-color:#38b87d;color:#ecfdf5}
+.image-floating-nav .btn.success:hover:not(:disabled){background:rgba(31,147,95,.98)}
+.no-image{color:#64748b;text-align:center;padding:30px}
+.answer-panel{padding:12px;display:flex;flex-direction:column;gap:9px}
+.answer-head{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.answer-head h3{font-size:13px;margin:0}
+.multi-label{font-size:9px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 7px}
+.mode-banner{display:none;background:#30284a;border:1px solid #66539a;color:#d8ceff;border-radius:9px;padding:8px;font-size:10px;line-height:1.45}
+.mode-banner.show{display:block}
+.options{display:flex;flex-direction:column;gap:6px}
+.option{border:1px solid #3a4c66;border-radius:10px;background:#1b2a40;color:#dce6f5;min-height:38px;padding:0 11px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;font-weight:850;font-size:15px;transition:.15s}
+.option span:last-child{font-size:9px;font-weight:650;color:#9eafc8;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.option:hover{border-color:#9bb2ff;background:#253b5c}
+.option.selected{background:#20365f;border-color:#7898ff;color:#e6edff;box-shadow:inset 0 0 0 1px #7898ff}
+.option.correct{background:var(--green-bg);border-color:#2a8a59;color:#91f0b7}
+.option.correct span:last-child{color:#83d9a6}
+.option.partial{background:var(--yellow-bg);border-color:#a17d28;color:#ffdf8b}
+.option.partial span:last-child{color:#e8c66f}
+.option.wrong{background:var(--red-bg);border-color:#a44853;color:#ffb6b6}
+.option.wrong span:last-child{color:#f5a0a0}
+.option.key-correct{background:var(--green-bg);border-color:#2a8a59;color:#91f0b7}
+.answer-help{font-size:11px;line-height:1.5;color:var(--muted);min-height:34px}
+.result-line{border-top:1px solid var(--line);padding-top:12px;display:flex;align-items:flex-start;gap:8px;font-size:11px;line-height:1.5;color:#c2d0e3}
+.result-dot{width:8px;height:8px;border-radius:50%;background:#8294ad;flex:none;margin-top:4px}
+.result-dot.correct{background:var(--green)}.result-dot.partial{background:var(--yellow)}.result-dot.wrong{background:var(--red)}
+.answer-key-line{font-size:11px;color:var(--muted);line-height:1.6}
+.answer-key-line strong{color:#dce6f5}
+.nav-row{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+.nav-row .btn{flex:1;padding:12px}
+.nav-row .btn.next{background:#314b7d;border-color:#5676bd}
+.footer-note{font-size:10px;color:#71839d;text-align:center;margin-top:13px}
+.empty{max-width:800px;margin:55px auto 0;padding:38px 26px;text-align:center}
+.empty-icon{width:68px;height:68px;margin:0 auto 18px;border-radius:20px;background:#1e3150;border:1px solid #39557e;display:grid;place-items:center;font-size:29px}
+.empty h2{font-size:22px;margin:0 0 9px}
+.empty p{max-width:560px;margin:0 auto 20px;color:var(--muted);font-size:13px;line-height:1.7}
+.dropzone{max-width:510px;margin:0 auto;border:1px dashed #607ba6;background:#132239;border-radius:14px;padding:22px}
+.dropzone.drag{background:#1b3153;border-color:#a8bcff}
+.dropzone .btn{margin-top:12px}
+.empty-hint{font-size:10px;color:#8194b1;margin-top:13px}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:50;background:#e8eef9;color:#122039;border-radius:11px;padding:11px 15px;font-size:12px;font-weight:750;box-shadow:0 10px 30px #0006;transition:.2s;max-width:min(90vw,650px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-backdrop{position:fixed;inset:0;background:#020712bb;z-index:40;display:grid;place-items:center;padding:20px}
+.modal{width:min(620px,100%);max-height:85vh;overflow:auto;background:#142137;border:1px solid #3a4d69;border-radius:16px;padding:20px;box-shadow:0 25px 70px #0009}
+.modal h2{font-size:17px;margin:0 0 8px}
+.modal p{font-size:12px;color:var(--muted);line-height:1.6}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
+.legend span{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.btn.success{background:#18794e;border-color:#2ea06c;color:#ecfdf5}
+.btn.success:hover{background:#1f935f;border-color:#42bd85}
+.exam-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 15px;margin-bottom:14px}
+.mode-tabs{display:inline-flex;background:#0e1828;border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.mode-tab{border:0;background:transparent;color:var(--muted);padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;transition:.15s}
+.mode-tab:hover{color:var(--text)}
+.mode-tab.active{background:#23395d;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.exam-bar-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exam-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:750;background:#1a2b45;border:1px solid #354c70;color:#d6e3f8}
+.exam-pill.timer{font-variant-numeric:tabular-nums;background:#1c2c4a;border-color:#4b6ba6;color:#c7dbff}
+.exam-pill.timer.danger{background:var(--red-bg);border-color:#a84552;color:#ffb4b4}
+.exam-pill.submitted{background:var(--green-bg);border-color:#287b52;color:#8cf0b5}
+.form-grid{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:700;color:#d6e2f5;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.field input[type="text"],.field input[type="number"],.field select{width:100%;background:#0e1828;color:var(--text);border:1px solid #324663;border-radius:10px;padding:10px 12px;font-size:13px;outline:none}
+.field input:focus,.field select:focus{border-color:#7c9cff}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.chip{border:1px solid #324663;background:#18273e;color:#c7d5ea;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;transition:.14s}
+.chip:hover{border-color:#7c9cff;background:#223654;color:#fff}
+.chip.active{background:#284270;border-color:#7c9cff;color:#fff}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.radio-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.radio-card{border:1px solid #324663;background:#101c2f;border-radius:12px;padding:11px 12px;cursor:pointer;transition:.15s;display:flex;flex-direction:column;gap:4px;text-align:left}
+.radio-card:hover{border-color:#6884b8;background:#16253d}
+.radio-card.active{border-color:#7c9cff;background:#1d3154;box-shadow:inset 0 0 0 1px #7c9cff}
+.radio-card strong{font-size:12px;color:#edf3fc}
+.radio-card span{font-size:11px;color:var(--muted);line-height:1.45}
+.form-warn{font-size:11px;color:#ffb4b4;background:var(--red-bg);border:1px solid #93414a;border-radius:9px;padding:9px 11px}
+.score-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(135deg,#1a2f52,#132238);border:1px solid #3a5480;border-radius:14px;padding:16px 18px;margin:12px 0 14px;flex-wrap:wrap}
+.score-big{font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1.1}
+.score-pct{font-size:22px;font-weight:850;color:var(--green)}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.result-cell{background:#0f1a2c;border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center}
+.result-cell .label{font-size:10px;color:var(--muted);margin-bottom:4px}
+.result-cell .value{font-size:18px;font-weight:800}
+.learn-bar-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.streak-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:99px;font-size:11px;font-weight:750;background:#1f2e4b;border:1px solid #49669e;color:#cfe0ff}
+.streak-pill.mastered{background:var(--green-bg);border-color:#287b52;color:#8cf0b5}
+.learn-modal-progress{height:9px;border-radius:99px;background:#203049;overflow:hidden;margin:10px 0 14px}
+.learn-modal-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#6487ff,#22c55e);border-radius:99px;transition:width .25s}
+.wrong-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:190px;overflow:auto}
+.wrong-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101c2f;border:1px solid #2b3e5b;border-radius:10px;padding:8px 11px;font-size:12px}
+.wrong-item-name{font-weight:700;color:#e6eefc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrong-item-meta{font-size:11px;color:var(--muted);white-space:nowrap}
+.wrong-item-meta strong{color:#ffb0b0}
+.result-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1100px){.workspace-grid{grid-template-columns:154px minmax(0,1fr)}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.workspace-grid{grid-template-columns:1fr}.options{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.option{flex-direction:column;justify-content:center;padding:6px 2px;min-height:46px}.image-stage{height:min(58vh,620px);min-height:260px}}
+@media(max-width:560px){.topbar-inner,.shell{padding-left:12px;padding-right:12px}.brand{min-width:unset}.actions{width:100%}.actions .btn{flex:1}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.stat{padding:9px;min-height:60px}.stat .value{font-size:17px}.stat .label{font-size:9px}.question-title{font-size:17px}.options{grid-template-columns:repeat(4,minmax(0,1fr))}.option{min-height:46px}.image-stage{min-height:220px}.image-floating-nav{left:8px;bottom:8px;gap:6px}.image-floating-nav .btn{padding:7px 10px;font-size:11px}.workspace-head{align-items:center}.radio-cards{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.question-dock{bottom:8px;width:calc(100vw - 16px);padding:9px 11px}.dock-progress-label{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div><h1>Quiz Studio</h1><p>Ôn tập bằng hình ảnh · Lưu trên thiết bị</p></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="importBtn">＋ Nạp ZIP</button>
+      <button class="btn" id="createExamBtn" disabled>✦ Tạo đề thi</button>
+      <button class="btn" id="startLearnBtn" disabled>⚡ Học (Learn)</button>
+      <button class="btn" id="editKeyBtn" disabled>✎ Chỉnh đáp án chuẩn</button>
+      <button class="btn" id="exportBtn" disabled>↓ Xuất kết quả</button>
+      <button class="btn ghost" id="resetBtn" disabled>Đặt lại bài</button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <section id="examBar" class="panel exam-bar hidden" aria-label="Chế độ làm bài">
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" id="tabBank" role="tab" aria-selected="true">Bộ đề gốc</button>
+      <button class="mode-tab hidden" id="tabExam" role="tab" aria-selected="false">Đề thi</button>
+      <button class="mode-tab hidden" id="tabLearn" role="tab" aria-selected="false">⚡ Học (Learn)</button>
+    </div>
+    <div class="exam-bar-meta" id="examBarMeta">
+      <span class="exam-pill" id="examModeBadge">Thi thật</span>
+      <span class="exam-pill timer hidden" id="examTimerBadge">⏱ 00:00</span>
+      <button class="btn success hidden" id="submitExamBtn">✓ Nộp bài</button>
+      <button class="btn hidden" id="viewResultBtn">📊 Xem tổng kết</button>
+      <button class="btn hidden" id="reshuffleExamBtn">↻ Trộn đề mới</button>
+    </div>
+    <div class="learn-bar-meta hidden" id="learnBarMeta">
+      <span class="exam-pill" id="learnRoundBadge">Vòng #1</span>
+      <span class="streak-pill" id="learnStreakBadge">🔥 Chuỗi: 0/2</span>
+      <button class="btn hidden" id="learnSummaryBtn">📊 Tổng kết vòng</button>
+      <button class="btn" id="learnConfigBtn">⚙ Cấu hình học</button>
+    </div>
+  </section>
+
+  <section id="stats" class="stats hidden" aria-label="Thống kê">
+    <div class="stat"><div class="label" id="sLabelTotal">Tổng câu</div><div class="value" id="sTotal">0</div></div>
+    <div class="stat"><div class="label" id="sLabelAnswered">Đã trả lời</div><div class="value" id="sAnswered">0</div></div>
+    <div class="stat"><div class="label" id="sLabelCorrect">Chính xác</div><div class="value green" id="sCorrect">0</div></div>
+    <div class="stat"><div class="label" id="sLabelPartial">Đúng nhưng thiếu</div><div class="value yellow" id="sPartial">0</div></div>
+    <div class="stat"><div class="label" id="sLabelWrong">Sai</div><div class="value red" id="sWrong">0</div></div>
+    <div class="stat"><div class="label" id="sLabelUnkeyed">Chưa có đáp án chuẩn</div><div class="value" id="sUnkeyed">0</div></div>
+  </section>
+
+  <section id="emptyState" class="panel empty">
+    <div class="empty-icon">▧</div>
+    <h2>Bắt đầu với bộ đề của bạn</h2>
+    <p>Nạp một file ZIP chứa ảnh câu hỏi. Ứng dụng tự tìm ảnh trong thư mục con, sắp xếp theo tên file và đọc answers.csv để nạp đáp án chuẩn nếu có.</p>
+    <div class="dropzone" id="dropzone">
+      <div style="font-size:13px;font-weight:750">Kéo thả file ZIP vào đây (có thể kèm answers.csv)</div>
+      <div class="muted small" style="margin-top:5px">Hoặc chọn file từ thiết bị</div>
+      <button class="btn primary" id="emptyImportBtn">Chọn file ZIP</button>
+      <div class="empty-hint">Hỗ trợ ZIP thông thường · PNG · JPG · JPEG · WEBP · GIF · BMP · AVIF</div>
+    </div>
+    <div class="empty-hint" style="margin-top:18px">Không tải ảnh lên máy chủ. Ảnh và tiến trình được lưu trong trình duyệt trên thiết bị này.</div>
+  </section>
+
+  <section id="appContent" class="layout hidden">
+    <section class="workspace">
+      <div class="workspace-head">
+        <div>
+          <div class="eyebrow" id="questionEyebrow">QUESTION 01</div>
+          <h2 class="question-title" id="questionTitle">Câu hỏi</h2>
+          <div class="question-meta" id="questionMeta"></div>
+        </div>
+        <span class="status" id="statusBadge">Chưa làm</span>
+      </div>
+
+      <div class="workspace-grid">
+        <aside class="panel answer-panel">
+          <div class="answer-head">
+            <h3 id="answerHeading">Chọn đáp án</h3>
+            <span class="multi-label">Có thể chọn nhiều</span>
+          </div>
+          <div class="mode-banner" id="modeBanner">Chế độ chỉnh đáp án chuẩn: bấm vào A–G để đánh dấu hoặc bỏ đánh dấu đáp án đúng. Lựa chọn làm bài của bạn sẽ được giữ nguyên.</div>
+          <div class="options" id="options">
+            <button class="option" data-letter="A">A</button><button class="option" data-letter="B">B</button>
+            <button class="option" data-letter="C">C</button><button class="option" data-letter="D">D</button>
+            <button class="option" data-letter="E">E</button><button class="option" data-letter="F">F</button>
+            <button class="option" data-letter="G">G</button>
+          </div>
+          <div class="answer-help" id="answerHelp">Chọn một hoặc nhiều phương án. Kết quả sẽ được kiểm tra khi bạn chuyển sang câu khác.</div>
+          <div class="result-line" id="resultLine">
+            <span class="result-dot"></span>
+            <span>Chưa có kết quả cho câu hỏi này.</span>
+          </div>
+          <div class="answer-key-line" id="answerKeyLine">Đáp án chuẩn: <strong>Chưa thiết lập</strong></div>
+          <div class="footer-note">Phím ← → / Space chuyển câu · A–G / 1–7 chọn đáp án</div>
+        </aside>
+
+        <div class="panel image-panel">
+          <div class="image-toolbar">
+            <div class="image-toolbar-left">
+              <span>Ảnh đề bài</span>
+              <span id="imageDimensions"></span>
+            </div>
+            <div class="image-controls" aria-label="Điều chỉnh khung hiển thị ảnh">
+              <button type="button" class="img-btn" id="zoomOutBtn" title="Thu nhỏ (-)">−</button>
+              <span class="img-readout" id="zoomReadout" title="Tỷ lệ phóng to và độ dịch chuyển">100%</span>
+              <button type="button" class="img-btn" id="zoomInBtn" title="Phóng to (+)">＋</button>
+              <button type="button" class="img-btn" id="resetViewBtn" title="Đặt lại khung ảnh về 100% (phím 0)">↺ Đặt lại</button>
+              <button type="button" class="img-btn active" id="lockViewBtn" aria-pressed="true" title="Giữ nguyên tỷ lệ zoom và vị trí kéo khi chuyển câu">🔒 Cố định khung</button>
+            </div>
+          </div>
+          <div class="image-stage" id="imageStage">
+            <div class="image-viewport" id="imageViewport">
+              <img class="question-image" id="questionImage" draggable="false" alt="Ảnh câu hỏi">
+            </div>
+            <div class="image-floating-nav" id="imageFloatingNav">
+              <button class="btn" id="prevBtn">← Câu trước</button>
+              <button class="btn next" id="nextBtn">Câu tiếp theo →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<aside id="questionDock" class="question-dock hidden" aria-label="Tiến độ và danh sách câu hỏi">
+  <div class="dock-top">
+    <div class="dock-progress">
+      <span class="dock-progress-label">Tiến độ</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span class="dock-progress-meta"><strong id="progressText">0%</strong> · <span id="navCount">0 câu</span></span>
+    </div>
+    <div class="dock-actions">
+      <div class="dock-filter-wrap">
+        <select class="filter-select" id="filterSelect" aria-label="Lọc câu hỏi">
+          <option value="all">Hiển thị tất cả câu</option>
+          <option value="unanswered">Chưa trả lời</option>
+          <option value="answered">Đã trả lời</option>
+          <option value="correct">Chính xác</option>
+          <option value="partial">Đúng nhưng thiếu</option>
+          <option value="wrong">Sai</option>
+          <option value="unkeyed">Chưa có đáp án chuẩn</option>
+        </select>
+      </div>
+      <button type="button" class="dock-toggle" id="toggleDockBtn" aria-expanded="true" title="Thu gọn / Mở rộng danh sách câu hỏi">▾ Thu gọn</button>
+    </div>
+  </div>
+  <div class="dock-body">
+    <div class="question-grid" id="questionGrid"></div>
+    <div class="dock-foot">
+      <div class="legend">
+        <span><i style="background:#22c55e"></i>Đúng</span>
+        <span><i style="background:#f5c451"></i>Thiếu</span>
+        <span><i style="background:#f87171"></i>Sai</span>
+        <span><i style="background:#7898ff"></i>Chưa chấm</span>
+      </div>
+      <span class="muted small">Cuộn ngang để xem thêm câu</span>
+    </div>
+  </div>
+</aside>
+
+<input id="zipInput" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop hidden" id="helpModal">
+  <div class="modal">
+    <h2>Về chế độ chỉnh đáp án chuẩn</h2>
+    <p>Bật chế độ này để chọn những phương án đúng của câu hiện tại. Các lựa chọn bạn đã làm không bị thay đổi. Khi sửa đáp án chuẩn, ứng dụng sẽ chấm lại các câu đã trả lời để cập nhật màu sắc và thống kê.</p>
+    <p><strong>Màu khi xem kết quả:</strong> xanh lá = đáp án đúng; vàng = bạn chọn đúng nhưng còn thiếu; đỏ = có lựa chọn sai. Nếu chưa thiết lập đáp án chuẩn, câu sẽ được đánh dấu riêng và không bị tính là sai.</p>
+    <div class="modal-actions"><button class="btn primary" id="closeHelp">Đã hiểu</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="examModal" role="dialog" aria-modal="true" aria-labelledby="examModalTitle">
+  <div class="modal">
+    <h2 id="examModalTitle">Tạo đề thi trộn câu hỏi</h2>
+    <p id="examModalSubtitle">Trộn ngẫu nhiên câu hỏi từ bộ đề hiện tại. Bộ đề gốc và tiến trình ôn tập của bạn vẫn được giữ nguyên.</p>
+    <form id="examForm" class="form-grid">
+      <div class="field">
+        <label for="examTitleInput">Tên đề thi</label>
+        <input id="examTitleInput" type="text" maxlength="80" placeholder="VD: Đề thi thử #1">
+      </div>
+      <div class="field">
+        <label for="examSourceSelect">Nguồn câu hỏi <span class="muted small" id="examSourceCount"></span></label>
+        <select id="examSourceSelect">
+          <option value="all">Tất cả câu trong bộ đề</option>
+          <option value="keyed">Chỉ câu đã có đáp án chuẩn</option>
+          <option value="wrong_partial">Chỉ câu làm sai hoặc thiếu</option>
+          <option value="unanswered">Chỉ câu chưa làm</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="examCountInput">Số lượng câu hỏi <span class="muted small" id="examCountHint"></span></label>
+        <input id="examCountInput" type="number" min="1" max="1" value="1">
+        <div class="chip-row" id="examCountChips">
+          <button type="button" class="chip" data-count="10">10 câu</button>
+          <button type="button" class="chip" data-count="20">20 câu</button>
+          <button type="button" class="chip" data-count="30">30 câu</button>
+          <button type="button" class="chip" data-count="50">50 câu</button>
+          <button type="button" class="chip" data-count="all">Tất cả</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Chế độ chấm điểm</label>
+        <div class="radio-cards" id="examGradingCards">
+          <button type="button" class="radio-card active" data-grading="strict">
+            <strong>Thi thật (Nộp bài mới chấm)</strong>
+            <span>Ẩn đúng/sai và đáp án chuẩn khi làm bài. Chấm điểm toàn bộ khi nộp bài.</span>
+          </button>
+          <button type="button" class="radio-card" data-grading="instant">
+            <strong>Luyện tập trộn</strong>
+            <span>Chấm ngay khi chuyển câu và hiện đáp án chuẩn như chế độ ôn tập.</span>
+          </button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="examTimeInput">Thời gian làm bài (phút) <span class="muted small">0 = không giới hạn</span></label>
+        <input id="examTimeInput" type="number" min="0" max="600" value="0">
+        <div class="chip-row" id="examTimeChips">
+          <button type="button" class="chip active" data-minutes="0">Không giới hạn</button>
+          <button type="button" class="chip" data-minutes="15">15 phút</button>
+          <button type="button" class="chip" data-minutes="30">30 phút</button>
+          <button type="button" class="chip" data-minutes="45">45 phút</button>
+          <button type="button" class="chip" data-minutes="60">60 phút</button>
+        </div>
+      </div>
+      <div class="form-warn hidden" id="examFormWarn"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelExamModal">Hủy</button>
+        <button type="submit" class="btn primary" id="startExamBtn">✦ Bắt đầu đề thi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="examResultModal" role="dialog" aria-modal="true" aria-labelledby="examResultTitle">
+  <div class="modal">
+    <h2 id="examResultTitle">Kết quả đề thi</h2>
+    <p id="examResultMeta"></p>
+    <div class="score-hero">
+      <div>
+        <div class="muted small">Số câu chính xác</div>
+        <div class="score-big" id="resScoreBig">0 / 0</div>
+        <div class="muted small" id="resScoreNote"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="muted small">Tỷ lệ đúng</div>
+        <div class="score-pct" id="resScorePct">0%</div>
+        <div class="muted small" id="resTimeSpent"></div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="result-cell"><div class="label">Chính xác</div><div class="value" style="color:var(--green)" id="resCorrect">0</div></div>
+      <div class="result-cell"><div class="label">Đúng nhưng thiếu</div><div class="value" style="color:var(--yellow)" id="resPartial">0</div></div>
+      <div class="result-cell"><div class="label">Sai</div><div class="value" style="color:var(--red)" id="resWrong">0</div></div>
+      <div class="result-cell"><div class="label">Chưa trả lời</div><div class="value" id="resUnanswered">0</div></div>
+    </div>
+    <p class="muted small hidden" id="resUnkeyedNote"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="resExportBtn">↓ Xuất CSV</button>
+      <button type="button" class="btn" id="resRetakeBtn">↻ Làm lại đề này</button>
+      <button type="button" class="btn" id="resNewExamBtn">✦ Trộn đề mới</button>
+      <button type="button" class="btn primary" id="resReviewBtn">Xem lại bài làm</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="learnModal" role="dialog" aria-modal="true" aria-labelledby="learnModalTitle">
+  <div class="modal">
+    <h2 id="learnModalTitle">⚡ Thiết lập phiên Học (Quizlet Learn)</h2>
+    <p id="learnModalSubtitle">Học theo vòng lặp thông minh: câu làm sai sẽ được lặp lại ngay trong vòng cho tới khi bạn đạt đủ chuỗi trả lời đúng liên tiếp. Chỉ áp dụng cho các câu đã có đáp án chuẩn.</p>
+    <form id="learnForm" class="form-grid">
+      <div class="field">
+        <label for="learnSourceSelect">Nguồn câu hỏi (có đáp án chuẩn) <span class="muted small" id="learnSourceCount"></span></label>
+        <select id="learnSourceSelect">
+          <option value="all_keyed">Tất cả câu có đáp án chuẩn</option>
+          <option value="wrong_partial">Chỉ câu làm sai hoặc thiếu (ở bộ đề gốc)</option>
+          <option value="unanswered">Chỉ câu chưa làm (ở bộ đề gốc)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="learnRoundSizeInput">Số câu mỗi vòng <span class="muted small">Mặc định 7 câu/vòng</span></label>
+        <input id="learnRoundSizeInput" type="number" min="1" max="50" value="7">
+        <div class="chip-row" id="learnRoundSizeChips">
+          <button type="button" class="chip" data-size="5">5 câu</button>
+          <button type="button" class="chip active" data-size="7">7 câu</button>
+          <button type="button" class="chip" data-size="10">10 câu</button>
+          <button type="button" class="chip" data-size="15">15 câu</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ngưỡng thành thạo (đúng liên tiếp)</label>
+        <div class="chip-row" id="learnStreakChips">
+          <button type="button" class="chip" data-streak="1">1 lần đúng</button>
+          <button type="button" class="chip active" data-streak="2">2 lần đúng liên tiếp</button>
+          <button type="button" class="chip" data-streak="3">3 lần đúng liên tiếp</button>
+        </div>
+      </div>
+      <div class="form-warn hidden" id="learnFormWarn"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost" id="cancelLearnModal">Hủy</button>
+        <button type="submit" class="btn primary" id="confirmStartLearnBtn">⚡ Bắt đầu học</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="learnRoundModal" role="dialog" aria-modal="true" aria-labelledby="learnRoundTitle">
+  <div class="modal">
+    <h2 id="learnRoundTitle">Hoàn thành vòng học</h2>
+    <p id="learnRoundSubtitle"></p>
+    <div class="score-hero">
+      <div>
+        <div class="muted small">Đã thành thạo (MASTERED)</div>
+        <div class="score-big" id="learnResMastered">0 / 0</div>
+        <div class="muted small" id="learnResNote"></div>
+      </div>
+      <div style="text-align:right">
+        <div class="muted small">Tiến độ phiên</div>
+        <div class="score-pct" id="learnResPct">0%</div>
+      </div>
+    </div>
+    <div class="learn-modal-progress"><div class="learn-modal-progress-fill" id="learnResBar"></div></div>
+    <div class="result-grid three">
+      <div class="result-cell"><div class="label">Thành thạo</div><div class="value" style="color:var(--green)" id="learnCntMastered">0</div></div>
+      <div class="result-cell"><div class="label">Đang học</div><div class="value" style="color:var(--yellow)" id="learnCntLearning">0</div></div>
+      <div class="result-cell"><div class="label">Chưa học</div><div class="value" id="learnCntNotStudied">0</div></div>
+    </div>
+    <div id="learnWrongSection" class="hidden">
+      <div class="small muted" style="font-weight:700;margin-top:6px">Câu hay làm sai nhất trong phiên:</div>
+      <div class="wrong-list" id="learnWrongList"></div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="learnNewConfigBtn">⚙ Cấu hình mới</button>
+      <button type="button" class="btn" id="learnRestartBtn">↺ Học lại từ đầu</button>
+      <button type="button" class="btn primary" id="learnNextRoundBtn">▶ Tiếp tục vòng tiếp theo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const LETTERS = ["A","B","C","D","E","F","G"];
+const DB_NAME = "quiz-studio-image-quiz";
+const DB_VERSION = 1;
+const STORE_NAME = "app";
+let db = null;
+function defaultImageView() {
+  return { zoom: 1, panX: 0, panY: 0, locked: true };
+}
+
+function normalizeImageView(view) {
+  const raw = view && typeof view === "object" ? view : {};
+  const zoom = Math.min(4, Math.max(0.5, Math.round((Number(raw.zoom) || 1) * 100) / 100));
+  const maxPan = Math.max(80, Math.round(zoom * 100));
+  const panX = Math.min(maxPan, Math.max(-maxPan, Math.round((Number(raw.panX) || 0) * 10) / 10));
+  const panY = Math.min(maxPan, Math.max(-maxPan, Math.round((Number(raw.panY) || 0) * 10) / 10));
+  const locked = raw.locked !== false;
+  return { zoom, panX, panY, locked };
+}
+
+let appState = {
+  questions: [],
+  currentIndex: 0,
+  filter: "all",
+  editKeyMode: false,
+  mode: "bank",
+  examCounter: 0,
+  exam: null,
+  learn: null,
+  imageView: defaultImageView(),
+  dockCollapsed: false
+};
+let saveTimer = null;
+let toastTimer = null;
+let examTimerInterval = null;
+let examFormGrading = "strict";
+let learnFormTargetStreak = 2;
+let lastGradedStatus = null;
+const imageUrls = new Map();
+
+const $ = (selector) => document.querySelector(selector);
+
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function formatDuration(totalSec) {
+  const sec = Math.max(0, Math.floor(totalSec || 0));
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  const pad = n => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
+
+function isExamMode() {
+  return appState.mode === "exam" && Boolean(appState.exam && Array.isArray(appState.exam.questionIds) && appState.exam.questionIds.length);
+}
+
+function isLearnMode() {
+  return appState.mode === "learn" && Boolean(appState.learn && Array.isArray(appState.learn.questionIds) && appState.learn.questionIds.length);
+}
+
+function getLearnStats(learn = appState.learn) {
+  if (!learn || !Array.isArray(learn.questionIds)) {
+    return { total: 0, mastered: 0, learning: 0, notStudied: 0, pct: 0 };
+  }
+  const total = learn.questionIds.length;
+  let mastered = 0, learning = 0, notStudied = 0;
+  for (const id of learn.questionIds) {
+    const st = learn.items?.[id]?.state || "NOT_STUDIED";
+    if (st === "MASTERED") mastered++;
+    else if (st === "LEARNING") learning++;
+    else notStudied++;
+  }
+  return { total, mastered, learning, notStudied, pct: total ? Math.round((mastered / total) * 100) : 0 };
+}
+
+function getLearnCurrentEntry() {
+  if (!isLearnMode()) return null;
+  const learn = appState.learn;
+  if (!learn.queue || !learn.queue.length) return null;
+  const qId = learn.queue[0];
+  const bankIndex = appState.questions.findIndex(q => q.id === qId);
+  if (bankIndex < 0) return null;
+  const question = appState.questions[bankIndex];
+  if (!learn.items[qId]) {
+    learn.items[qId] = { state: "NOT_STUDIED", streak: 0, wrongCount: 0, attempts: 0 };
+  }
+  return { qId, question, bankIndex, item: learn.items[qId] };
+}
+
+function isStrictExamInProgress() {
+  return isExamMode() && appState.exam.gradingMode === "strict" && !appState.exam.submitted;
+}
+
+function isStrictExamSubmitted() {
+  return isExamMode() && appState.exam.gradingMode === "strict" && appState.exam.submitted;
+}
+
+function getActiveItems() {
+  if (!isExamMode()) {
+    return appState.questions.map((question, bankIndex) => ({
+      question,
+      selectedAnswers: question.selectedAnswers,
+      status: question.status,
+      bankIndex
+    }));
+  }
+  const byId = new Map(appState.questions.map((q, i) => [q.id, { q, i }]));
+  const items = [];
+  for (const qId of appState.exam.questionIds) {
+    const entry = byId.get(qId);
+    if (!entry) continue;
+    if (!appState.exam.responses[qId]) {
+      appState.exam.responses[qId] = { selectedAnswers: [], status: "unanswered" };
+    }
+    const resp = appState.exam.responses[qId];
+    items.push({
+      question: entry.q,
+      selectedAnswers: resp.selectedAnswers,
+      status: resp.status,
+      bankIndex: entry.i
+    });
+  }
+  return items;
+}
+
+function getActiveIndex() {
+  const items = getActiveItems();
+  const raw = isExamMode() ? appState.exam.currentIndex : appState.currentIndex;
+  return Math.min(Math.max(0, raw || 0), Math.max(0, items.length - 1));
+}
+
+function setActiveIndex(index) {
+  if (isExamMode()) appState.exam.currentIndex = index;
+  else appState.currentIndex = index;
+}
+
+function getActiveFilter() {
+  return isExamMode() ? (appState.exam.filter || "all") : (appState.filter || "all");
+}
+
+function setActiveFilter(value) {
+  if (isExamMode()) appState.exam.filter = value;
+  else appState.filter = value;
+}
+
+function currentActiveItem() {
+  const items = getActiveItems();
+  return items[getActiveIndex()] || null;
+}
+
+function serializeState() {
+  return {
+    questions: appState.questions,
+    currentIndex: appState.currentIndex,
+    filter: appState.filter,
+    mode: appState.mode,
+    examCounter: appState.examCounter,
+    exam: appState.exam,
+    learn: appState.learn,
+    imageView: appState.imageView,
+    dockCollapsed: Boolean(appState.dockCollapsed)
+  };
+}
+
+function applyDockState() {
+  const hasQuestions = appState.questions.length > 0;
+  const dock = $("#questionDock");
+  const collapsed = Boolean(appState.dockCollapsed);
+  const feedback = isStrictExamInProgress() ? null : lastGradedStatus;
+  if (dock) {
+    dock.classList.toggle("hidden", !hasQuestions);
+    dock.classList.toggle("collapsed", collapsed);
+    dock.classList.toggle("feedback-correct", feedback === "correct");
+    dock.classList.toggle("feedback-partial", feedback === "partial");
+    dock.classList.toggle("feedback-wrong", feedback === "wrong");
+  }
+  document.body.classList.toggle("has-dock", hasQuestions);
+  document.body.classList.toggle("dock-collapsed", hasQuestions && collapsed);
+  const btn = $("#toggleDockBtn");
+  if (btn) {
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.textContent = collapsed ? "▴ Mở danh sách" : "▾ Thu gọn";
+  }
+}
+
+function applyImageView() {
+  const v = appState.imageView = normalizeImageView(appState.imageView);
+  const viewport = $("#imageViewport");
+  if (viewport) {
+    viewport.style.transform = `translate(${v.panX}%, ${v.panY}%) scale(${v.zoom})`;
+  }
+  const zoomPct = Math.round(v.zoom * 100);
+  const px = Math.round(v.panX);
+  const py = Math.round(v.panY);
+  const readout = $("#zoomReadout");
+  if (readout) {
+    readout.textContent = `${zoomPct}%`;
+    readout.title = `${zoomPct}% · X: ${px > 0 ? "+" : ""}${px}% · Y: ${py > 0 ? "+" : ""}${py}%${v.locked ? " · Cố định" : ""}`;
+  }
+
+  const lockBtn = $("#lockViewBtn");
+  if (lockBtn) {
+    lockBtn.classList.toggle("active", v.locked);
+    lockBtn.setAttribute("aria-pressed", String(v.locked));
+    lockBtn.textContent = v.locked ? "🔒 Cố định khung" : "🔓 Tự do";
+  }
+}
+
+function resetImageView(save = true) {
+  appState.imageView = { ...appState.imageView, zoom: 1, panX: 0, panY: 0 };
+  applyImageView();
+  if (save) queueSave();
+}
+
+function adjustImageZoom(delta) {
+  const nextZoom = Math.round((appState.imageView.zoom + delta) * 100) / 100;
+  appState.imageView = normalizeImageView({ ...appState.imageView, zoom: nextZoom });
+  applyImageView();
+  queueSave();
+}
+
+function toggleImageViewLock() {
+  appState.imageView.locked = !appState.imageView.locked;
+  applyImageView();
+  queueSave();
+  showToast(appState.imageView.locked
+    ? "Đã cố định khung ảnh: tỷ lệ zoom và vị trí sẽ giữ nguyên khi chuyển câu."
+    : "Đã tắt cố định khung ảnh: ảnh sẽ đặt lại về 100% khi chuyển câu.");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+
+function showToast(message, duration = 2600) {
+  const el = $("#toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+}
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) {
+      reject(new Error("Trình duyệt không hỗ trợ IndexedDB."));
+      return;
+    }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if (!database.objectStoreNames.contains(STORE_NAME)) database.createObjectStore(STORE_NAME);
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Không mở được cơ sở dữ liệu."));
+  });
+}
+
+function dbGet(key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readonly");
+    const request = tx.objectStore(STORE_NAME).get(key);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function dbPut(key, value) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("Không thể lưu dữ liệu."));
+  });
+}
+
+function dbDelete(key) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function initialize() {
+  try {
+    db = await openDatabase();
+    const saved = await dbGet("state");
+    if (saved && Array.isArray(saved.questions)) {
+      const validIds = new Set(saved.questions.map(q => q.id));
+      const keyedIds = new Set(saved.questions.filter(q => Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0).map(q => q.id));
+      let savedExam = saved.exam || null;
+      if (savedExam && Array.isArray(savedExam.questionIds)) {
+        savedExam.questionIds = savedExam.questionIds.filter(id => validIds.has(id));
+        if (!savedExam.questionIds.length) savedExam = null;
+      } else {
+        savedExam = null;
+      }
+      let savedLearn = saved.learn || null;
+      if (savedLearn && Array.isArray(savedLearn.questionIds)) {
+        savedLearn.questionIds = savedLearn.questionIds.filter(id => keyedIds.has(id));
+        savedLearn.queue = Array.isArray(savedLearn.queue) ? savedLearn.queue.filter(id => keyedIds.has(id)) : [];
+        if (!savedLearn.questionIds.length) savedLearn = null;
+      } else {
+        savedLearn = null;
+      }
+      const restoredMode = saved.mode === "exam" && savedExam
+        ? "exam"
+        : (saved.mode === "learn" && savedLearn ? "learn" : "bank");
+      appState = {
+        questions: saved.questions,
+        currentIndex: Math.min(saved.currentIndex || 0, Math.max(0, saved.questions.length - 1)),
+        filter: saved.filter || "all",
+        editKeyMode: false,
+        mode: restoredMode,
+        examCounter: Number(saved.examCounter) || (savedExam ? 1 : 0),
+        exam: savedExam,
+        learn: savedLearn,
+        imageView: normalizeImageView(saved.imageView),
+        dockCollapsed: Boolean(saved.dockCollapsed)
+      };
+      const restoreMsg = restoredMode === "exam"
+        ? `Đã khôi phục đề thi "${savedExam.title}".`
+        : restoredMode === "learn"
+          ? `Đã khôi phục phiên Học (Vòng #${savedLearn.roundNumber || 1}).`
+          : "Đã khôi phục bộ đề và tiến trình trước đó.";
+      showToast(restoreMsg);
+    }
+  } catch (error) {
+    console.warn(error);
+    showToast("Không thể bật lưu trữ lâu dài. Bạn vẫn có thể làm bài trong phiên này.", 5000);
+  }
+  syncExamTimer();
+  render();
+}
+
+function queueSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (!db) return;
+    try {
+      await dbPut("state", serializeState());
+    } catch (error) {
+      console.error(error);
+      showToast("Không lưu được dữ liệu. Có thể bộ ảnh đã vượt dung lượng lưu trữ của trình duyệt.", 5000);
+    }
+  }, 250);
+}
+
+function getImageUrl(question) {
+  if (!question) return "";
+  if (imageUrls.has(question.id)) return imageUrls.get(question.id);
+  const url = URL.createObjectURL(question.blob);
+  imageUrls.set(question.id, url);
+  return url;
+}
+
+function revokeImageUrls() {
+  for (const url of imageUrls.values()) URL.revokeObjectURL(url);
+  imageUrls.clear();
+}
+
+function gradeQuestion(selectedAnswers, correctAnswers) {
+  const selected = [...(selectedAnswers || [])].sort();
+  const correct = [...(correctAnswers || [])].sort();
+  if (!selected.length) return "unanswered";
+  if (!correct.length) return "unkeyed";
+  if (selected.some(letter => !correct.includes(letter))) return "wrong";
+  if (selected.length === correct.length && selected.every(letter => correct.includes(letter))) return "correct";
+  return "partial";
+}
+
+function regradeAll() {
+  for (const question of appState.questions) {
+    question.status = gradeQuestion(question.selectedAnswers, question.correctAnswers);
+  }
+  if (appState.exam && (appState.exam.gradingMode === "instant" || appState.exam.submitted)) {
+    const byId = new Map(appState.questions.map(q => [q.id, q]));
+    for (const qId of appState.exam.questionIds) {
+      const q = byId.get(qId);
+      const resp = appState.exam.responses[qId];
+      if (q && resp) resp.status = gradeQuestion(resp.selectedAnswers, q.correctAnswers);
+    }
+  }
+}
+
+function leaveCurrentQuestion() {
+  const item = currentActiveItem();
+  if (!item) return;
+  if (appState.editKeyMode) {
+    regradeAll();
+  } else if (isStrictExamInProgress()) {
+    // Thi thật: chưa chấm cho tới khi nộp bài
+    item.status = item.selectedAnswers.length ? "pending" : "unanswered";
+    appState.exam.responses[item.question.id].status = item.status;
+    lastGradedStatus = null;
+  } else if (isStrictExamSubmitted()) {
+    // Đã nộp bài: giữ nguyên trạng thái đã chấm
+  } else if (isExamMode()) {
+    const graded = gradeQuestion(item.selectedAnswers, item.question.correctAnswers);
+    appState.exam.responses[item.question.id].status = graded;
+    lastGradedStatus = ["correct","partial","wrong"].includes(graded) ? graded : null;
+  } else {
+    const graded = gradeQuestion(item.question.selectedAnswers, item.question.correctAnswers);
+    item.question.status = graded;
+    lastGradedStatus = ["correct","partial","wrong"].includes(graded) ? graded : null;
+  }
+  queueSave();
+}
+
+function goTo(index) {
+  const items = getActiveItems();
+  const cur = getActiveIndex();
+  if (index < 0 || index >= items.length || index === cur) return;
+  leaveCurrentQuestion();
+  setActiveIndex(index);
+  if (!appState.imageView.locked) resetImageView(false);
+  render();
+  queueSave();
+}
+
+function optionClass(item, letter) {
+  const selected = item.selectedAnswers.includes(letter);
+  const correct = item.question.correctAnswers.includes(letter);
+  if (appState.editKeyMode) return correct ? "key-correct" : "";
+  if (isStrictExamInProgress()) return selected ? "selected" : "";
+  if (item.status === "correct") return correct ? "correct" : (selected ? "wrong" : "");
+  if (item.status === "partial") {
+    if (selected && correct) return "partial";
+    if (selected && !correct) return "wrong";
+    return correct ? "correct" : "";
+  }
+  if (item.status === "wrong") {
+    if (selected && !correct) return "wrong";
+    return correct ? "correct" : "";
+  }
+  if (isStrictExamSubmitted() && item.status === "unanswered") {
+    return correct ? "correct" : "";
+  }
+  return selected ? "selected" : "";
+}
+
+function statusInfo(status) {
+  if (isStrictExamInProgress()) {
+    return status === "pending"
+      ? ["pending", "Đã chọn đáp án"]
+      : ["", "Chưa trả lời"];
+  }
+  const map = {
+    correct: ["correct","Chính xác"],
+    partial: ["partial","Đúng nhưng chưa đủ"],
+    wrong: ["wrong","Có đáp án sai"],
+    unanswered: ["","Chưa trả lời"],
+    unkeyed: ["unkeyed","Chưa có đáp án chuẩn"],
+    pending: ["pending","Chưa chấm — chuyển câu để kiểm tra"]
+  };
+  return map[status] || ["","Chưa làm"];
+}
+
+function renderExamBar() {
+  const bar = $("#examBar");
+  const hasExam = Boolean(appState.exam && appState.exam.questionIds?.length);
+  const hasLearn = Boolean(appState.learn && appState.learn.questionIds?.length);
+  bar.classList.toggle("hidden", !appState.questions.length || (!hasExam && !hasLearn));
+  if (!appState.questions.length || (!hasExam && !hasLearn)) return;
+
+  const inExam = isExamMode();
+  const inLearn = isLearnMode();
+  const inBank = !inExam && !inLearn;
+
+  $("#tabBank").classList.toggle("active", inBank);
+  $("#tabBank").setAttribute("aria-selected", String(inBank));
+  $("#tabBank").textContent = `Bộ đề gốc (${appState.questions.length} câu)`;
+
+  const tabExam = $("#tabExam");
+  tabExam.classList.toggle("hidden", !hasExam);
+  if (hasExam) {
+    tabExam.classList.toggle("active", inExam);
+    tabExam.setAttribute("aria-selected", String(inExam));
+    tabExam.textContent = `${appState.exam.title} (${appState.exam.questionIds.length} câu)`;
+  }
+
+  const tabLearn = $("#tabLearn");
+  tabLearn.classList.toggle("hidden", !hasLearn);
+  if (hasLearn) {
+    const ls = getLearnStats();
+    tabLearn.classList.toggle("active", inLearn);
+    tabLearn.setAttribute("aria-selected", String(inLearn));
+    tabLearn.textContent = `⚡ Học (${ls.mastered}/${ls.total})`;
+  }
+
+  $("#examBarMeta").classList.toggle("hidden", !inExam);
+  $("#learnBarMeta").classList.toggle("hidden", !inLearn);
+
+  if (inExam) {
+    const exam = appState.exam;
+    const modeBadge = $("#examModeBadge");
+    if (exam.gradingMode === "strict") {
+      modeBadge.textContent = exam.submitted ? "Thi thật · Đã nộp bài" : "Thi thật · Đang làm bài";
+      modeBadge.className = `exam-pill ${exam.submitted ? "submitted" : ""}`;
+    } else {
+      modeBadge.textContent = "Luyện tập trộn";
+      modeBadge.className = "exam-pill";
+    }
+
+    const timerBadge = $("#examTimerBadge");
+    if (exam.timeLimitSec > 0 && !exam.submitted) {
+      timerBadge.classList.remove("hidden");
+      timerBadge.textContent = `⏱ ${formatDuration(exam.remainingSec)}`;
+      timerBadge.classList.toggle("danger", exam.remainingSec <= 60);
+    } else if (exam.submitted && exam.elapsedSec > 0) {
+      timerBadge.classList.remove("hidden");
+      timerBadge.textContent = `⏱ ${formatDuration(exam.elapsedSec)}`;
+      timerBadge.classList.remove("danger");
+    } else {
+      timerBadge.classList.add("hidden");
+    }
+
+    $("#submitExamBtn").classList.toggle("hidden", !(exam.gradingMode === "strict" && !exam.submitted));
+    $("#viewResultBtn").classList.toggle("hidden", !exam.submitted);
+    $("#reshuffleExamBtn").classList.remove("hidden");
+  }
+
+  if (inLearn) {
+    const learn = appState.learn;
+    const entry = getLearnCurrentEntry();
+    $("#learnRoundBadge").textContent = learn.roundComplete
+      ? (learn.sessionComplete ? "Hoàn thành 100%" : `Xong vòng #${learn.roundNumber}`)
+      : `Vòng #${learn.roundNumber} · Còn ${learn.queue.length} câu`;
+    const streakPill = $("#learnStreakBadge");
+    if (entry) {
+      const isMastered = entry.item.state === "MASTERED";
+      streakPill.className = `streak-pill ${isMastered ? "mastered" : ""}`;
+      streakPill.textContent = isMastered
+        ? `✓ Thành thạo (${entry.item.streak}/${learn.targetStreak})`
+        : `🔥 Chuỗi câu này: ${entry.item.streak}/${learn.targetStreak}`;
+    } else {
+      streakPill.className = "streak-pill mastered";
+      streakPill.textContent = "✓ Hết vòng";
+    }
+    $("#learnSummaryBtn").classList.toggle("hidden", !learn.roundComplete);
+  }
+}
+
+function renderStats() {
+  if (isLearnMode()) {
+    const learn = appState.learn;
+    const ls = getLearnStats(learn);
+    $("#sLabelTotal").textContent = "Tổng phiên Learn";
+    $("#sLabelAnswered").textContent = "Chưa học";
+    $("#sLabelCorrect").textContent = "Thành thạo";
+    $("#sLabelPartial").textContent = "Đang học";
+    $("#sLabelWrong").textContent = "Còn lại vòng này";
+    $("#sLabelUnkeyed").textContent = "Vòng hiện tại";
+    $("#sTotal").textContent = ls.total;
+    $("#sAnswered").textContent = ls.notStudied;
+    $("#sCorrect").textContent = ls.mastered;
+    $("#sPartial").textContent = ls.learning;
+    $("#sWrong").textContent = learn.queue.length;
+    $("#sUnkeyed").textContent = `#${learn.roundNumber}`;
+    $("#progressFill").style.width = ls.pct + "%";
+    $("#progressText").textContent = `${ls.pct}%`;
+    $("#navCount").textContent = `${ls.mastered}/${ls.total} thành thạo`;
+    return;
+  }
+
+  $("#sLabelTotal").textContent = "Tổng câu";
+  $("#sLabelAnswered").textContent = "Đã trả lời";
+  $("#sLabelCorrect").textContent = "Chính xác";
+  $("#sLabelPartial").textContent = "Đúng nhưng thiếu";
+  $("#sLabelWrong").textContent = "Sai";
+  $("#sLabelUnkeyed").textContent = "Chưa có đáp án chuẩn";
+
+  const items = getActiveItems();
+  const total = items.length;
+  const answered = items.filter(it => it.selectedAnswers.length > 0).length;
+  const hideGrades = isStrictExamInProgress();
+  const count = status => items.filter(it => it.status === status).length;
+  $("#sTotal").textContent = total;
+  $("#sAnswered").textContent = answered;
+  $("#sCorrect").textContent = hideGrades ? "—" : count("correct");
+  $("#sPartial").textContent = hideGrades ? "—" : count("partial");
+  $("#sWrong").textContent = hideGrades ? "—" : count("wrong");
+  $("#sUnkeyed").textContent = hideGrades ? "—" : count("unkeyed");
+  $("#progressFill").style.width = (total ? answered / total * 100 : 0) + "%";
+  $("#progressText").textContent = (total ? Math.round(answered / total * 100) : 0) + "%";
+  $("#navCount").textContent = `${total} câu`;
+}
+
+function renderQuestionGrid() {
+  const grid = $("#questionGrid");
+  if (isLearnMode()) {
+    const learn = appState.learn;
+    const byId = new Map(appState.questions.map((q, i) => [q.id, { q, i }]));
+    const curId = learn.queue[0] || null;
+    grid.innerHTML = learn.questionIds.map((qId, idx) => {
+      const entry = byId.get(qId);
+      const item = learn.items[qId] || { state: "NOT_STUDIED", streak: 0 };
+      const cls = item.state === "MASTERED" ? "correct" : item.state === "LEARNING" ? "partial" : "";
+      const title = entry ? `${entry.q.name} · ${item.state === "MASTERED" ? "Thành thạo" : item.state === "LEARNING" ? `Đang học (${item.streak}/${learn.targetStreak})` : "Chưa học"}` : `Câu ${idx + 1}`;
+      return `<button class="qn ${cls} ${qId === curId ? "current" : ""}" data-learn-id="${escapeHtml(qId)}" title="${escapeHtml(title)}">${idx + 1}</button>`;
+    }).join("");
+    if (!appState.dockCollapsed) {
+      const activeBtn = grid.querySelector(".qn.current");
+      if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+    return;
+  }
+
+  const filter = getActiveFilter();
+  const items = getActiveItems();
+  const curIdx = getActiveIndex();
+  const hideGrades = isStrictExamInProgress();
+  const visible = items.map((it, i) => ({ it, i })).filter(({ it }) => {
+    if (filter === "all") return true;
+    if (filter === "unanswered") return it.selectedAnswers.length === 0;
+    if (filter === "answered") return it.selectedAnswers.length > 0;
+    if (hideGrades) return false;
+    return it.status === filter;
+  });
+  if (!visible.length) {
+    grid.innerHTML = '<div class="muted small" style="padding:8px 4px;white-space:nowrap">Không có câu hỏi phù hợp bộ lọc.</div>';
+    return;
+  }
+  grid.innerHTML = visible.map(({ it, i }) => {
+    let cls = "";
+    if (hideGrades) {
+      cls = it.selectedAnswers.length ? "pending" : "";
+    } else {
+      cls = it.status === "correct" ? "correct" :
+        it.status === "partial" ? "partial" :
+        it.status === "wrong" ? "wrong" :
+        it.status === "unkeyed" ? "unkeyed" :
+        it.status === "pending" ? "pending" : "";
+    }
+    return `<button class="qn ${cls} ${i===curIdx?"current":""}" data-index="${i}" title="${escapeHtml(it.question.name)}">${i+1}</button>`;
+  }).join("");
+  if (!appState.dockCollapsed) {
+    const activeBtn = grid.querySelector(".qn.current");
+    if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+}
+
+function renderLearnQuestion() {
+  const learn = appState.learn;
+  const entry = getLearnCurrentEntry();
+  const ls = getLearnStats(learn);
+
+  if (!entry) {
+    $("#questionEyebrow").textContent = `HỌC (LEARN) · VÒNG #${learn.roundNumber}`;
+    $("#questionTitle").textContent = learn.sessionComplete ? "🎉 Đã hoàn thành phiên học!" : `Đã hoàn thành vòng #${learn.roundNumber}`;
+    $("#questionMeta").textContent = `${ls.mastered}/${ls.total} câu thành thạo (${ls.pct}%)`;
+    const badge = $("#statusBadge");
+    badge.className = "status correct";
+    badge.textContent = learn.sessionComplete ? "100% Thành thạo" : "Hết vòng hiện tại";
+    $("#options").innerHTML = "";
+    $("#answerHeading").textContent = "Kết thúc vòng";
+    $("#modeBanner").classList.remove("show");
+    $("#answerHelp").textContent = "Bấm nút bên dưới để xem tổng kết hoặc bắt đầu vòng tiếp theo.";
+    const result = $("#resultLine");
+    result.querySelector(".result-dot").className = "result-dot correct";
+    result.querySelector("span:last-child").textContent = learn.sessionComplete
+      ? "Bạn đã thành thạo toàn bộ câu hỏi trong phiên này."
+      : "Nhấn 'Xem tổng kết vòng' để tiếp tục vòng kế tiếp.";
+    $("#answerKeyLine").classList.add("hidden");
+    const prevBtn = $("#prevBtn");
+    prevBtn.disabled = true;
+    prevBtn.textContent = `Vòng #${learn.roundNumber}`;
+    const nextBtn = $("#nextBtn");
+    nextBtn.disabled = false;
+    nextBtn.className = "btn success";
+    nextBtn.textContent = "📊 Xem tổng kết vòng";
+    return;
+  }
+
+  const question = entry.question;
+  const selected = learn.currentSelected || [];
+  const required = Math.max(1, question.correctAnswers.length);
+  const checked = Boolean(learn.checked);
+  const checkStatus = learn.lastCheckStatus;
+  const viewItem = { question, selectedAnswers: selected, status: checked ? checkStatus : (selected.length ? "pending" : "unanswered") };
+
+  $("#questionEyebrow").textContent = `HỌC (LEARN) · VÒNG #${learn.roundNumber} · CÒN ${learn.queue.length} CÂU`;
+  $("#questionTitle").textContent = question.name || `Câu #${entry.bankIndex + 1}`;
+  $("#questionMeta").textContent = `Câu #${entry.bankIndex + 1} trong bộ đề · Chuỗi đúng: ${entry.item.streak}/${learn.targetStreak} · Sai: ${entry.item.wrongCount} lần`;
+
+  const badge = $("#statusBadge");
+  if (checked) {
+    const [sCls, sText] = statusInfo(checkStatus);
+    badge.className = `status ${sCls}`;
+    badge.textContent = checkStatus === "correct" && entry.item.state === "MASTERED"
+      ? "Chính xác · Thành thạo!"
+      : sText;
+  } else {
+    badge.className = `status ${entry.item.state === "LEARNING" ? "partial" : "pending"}`;
+    badge.textContent = entry.item.state === "LEARNING"
+      ? `Đang học (${entry.item.streak}/${learn.targetStreak})`
+      : "Chưa học";
+  }
+
+  const img = $("#questionImage");
+  img.src = getImageUrl(question);
+  img.alt = question.name || `Câu #${entry.bankIndex + 1}`;
+  img.onload = () => {
+    $("#imageDimensions").textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+  };
+  img.onerror = () => {
+    $("#imageDimensions").textContent = "Không đọc được ảnh";
+  };
+
+  $("#answerHeading").textContent = checked ? "Kết quả câu vừa làm" : "Chọn đáp án";
+  const multiLabel = $(".multi-label");
+  if (multiLabel) multiLabel.textContent = `Chọn ${required} đáp án`;
+  $("#modeBanner").classList.remove("show");
+  $("#answerHelp").textContent = checked
+    ? "Bấm nút 'Tiếp theo' trên ảnh hoặc nhấn phím → để sang câu kế tiếp."
+    : required === 1
+      ? "Chọn 1 phương án (A–G) — hệ thống sẽ tự động chấm ngay."
+      : `Chọn đủ ${required} phương án (A–G) — hệ thống sẽ tự động chấm khi chọn đủ.`;
+
+  $("#options").innerHTML = LETTERS.map(letter => {
+    const cls = checked ? optionClass(viewItem, letter) : (selected.includes(letter) ? "selected" : "");
+    const isSel = selected.includes(letter);
+    const isCor = question.correctAnswers.includes(letter);
+    let sub = "";
+    if (!checked) sub = isSel ? "Đã chọn" : "";
+    else if (checkStatus === "correct" && isCor) sub = "Đúng";
+    else if (checkStatus === "partial" && isSel && isCor) sub = "Đúng · thiếu";
+    else if ((checkStatus === "partial" || checkStatus === "wrong") && isCor && !isSel) sub = "Đáp án đúng";
+    else if (checkStatus === "wrong" && isSel && !isCor) sub = "Sai";
+    return `<button class="option ${cls}" data-letter="${letter}" aria-pressed="${isSel}"><span>${letter}</span><span>${sub || "&nbsp;"}</span></button>`;
+  }).join("");
+
+  const result = $("#resultLine");
+  const dot = result.querySelector(".result-dot");
+  const text = result.querySelector("span:last-child");
+  if (!checked) {
+    dot.className = "result-dot";
+    text.textContent = selected.length
+      ? `Đã chọn ${selected.length}/${required}: ${selected.join(", ")}. Chọn thêm ${required - selected.length} phương án nữa để tự chấm.`
+      : `Chưa chọn đáp án (0/${required}).`;
+  } else if (checkStatus === "correct") {
+    dot.className = "result-dot correct";
+    text.textContent = entry.item.state === "MASTERED"
+      ? `Tuyệt vời! Bạn đã đạt ${entry.item.streak}/${learn.targetStreak} lần đúng liên tiếp (Thành thạo).`
+      : `Chính xác! Chuỗi đúng hiện tại: ${entry.item.streak}/${learn.targetStreak}.`;
+  } else if (checkStatus === "partial") {
+    dot.className = "result-dot partial";
+    text.textContent = "Đúng nhưng còn thiếu phương án. Chuỗi đúng đặt lại về 0 và câu này sẽ lặp lại trong vòng.";
+  } else {
+    dot.className = "result-dot wrong";
+    text.textContent = "Có phương án sai. Chuỗi đúng đặt lại về 0 và câu này sẽ lặp lại sau vài câu.";
+  }
+
+  $("#answerKeyLine").classList.toggle("hidden", !checked);
+  $("#answerKeyLine").innerHTML = `Đáp án chuẩn: <strong>${escapeHtml(question.correctAnswers.join(", "))}</strong>`;
+
+  const prevBtn = $("#prevBtn");
+  prevBtn.disabled = true;
+  prevBtn.textContent = `🔥 Chuỗi ${entry.item.streak}/${learn.targetStreak}`;
+
+  const nextBtn = $("#nextBtn");
+  if (!checked) {
+    nextBtn.disabled = true;
+    nextBtn.className = "btn next";
+    nextBtn.textContent = required === 1 ? "Chọn 1 đáp án" : `Đã chọn ${selected.length}/${required}`;
+  } else {
+    const willEndRound = checkStatus === "correct" && learn.queue.length === 1;
+    nextBtn.disabled = false;
+    nextBtn.className = "btn next";
+    nextBtn.textContent = willEndRound ? "📊 Tổng kết vòng" : "Tiếp theo →";
+  }
+}
+
+function renderQuestion() {
+  if (isLearnMode()) {
+    renderLearnQuestion();
+    return;
+  }
+  const item = currentActiveItem();
+  if (!item) return;
+  const question = item.question;
+  const items = getActiveItems();
+  const curIdx = getActiveIndex();
+  const strictInProgress = isStrictExamInProgress();
+  const strictSubmitted = isStrictExamSubmitted();
+  const [statusClass, statusText] = statusInfo(item.status);
+
+  const prefix = isExamMode() ? "ĐỀ THI · CÂU" : "QUESTION";
+  $("#questionEyebrow").textContent = `${prefix} ${(curIdx+1).toString().padStart(2,"0")} / ${items.length}`;
+  $("#questionTitle").textContent = question.name || `Câu ${curIdx+1}`;
+  const bankRef = isExamMode() ? `Câu #${item.bankIndex + 1} trong bộ đề · ` : "";
+  $("#questionMeta").textContent = `${bankRef}${question.path || question.filename || "Ảnh câu hỏi"} · ${item.selectedAnswers.length} lựa chọn đã chọn`;
+
+  const badge = $("#statusBadge");
+  badge.className = `status ${appState.editKeyMode ? "unkeyed" : statusClass}`;
+  badge.textContent = appState.editKeyMode ? "Đang chỉnh đáp án chuẩn" : statusText;
+
+  const img = $("#questionImage");
+  img.src = getImageUrl(question);
+  img.alt = question.name || `Câu ${curIdx+1}`;
+  img.onload = () => {
+    $("#imageDimensions").textContent = `${img.naturalWidth} × ${img.naturalHeight}`;
+  };
+  img.onerror = () => {
+    $("#imageDimensions").textContent = "Không đọc được ảnh";
+  };
+
+  $("#answerHeading").textContent = appState.editKeyMode
+    ? "Đánh dấu đáp án đúng"
+    : strictSubmitted ? "Xem lại đáp án" : "Chọn đáp án";
+  const multiLabel = $(".multi-label");
+  if (multiLabel) multiLabel.textContent = "Có thể chọn nhiều";
+  $("#modeBanner").classList.toggle("show", appState.editKeyMode);
+  if (appState.editKeyMode) {
+    $("#answerHelp").textContent = "Chọn tất cả phương án đúng trong đáp án chuẩn. Bấm lại để bỏ chọn.";
+  } else if (strictInProgress) {
+    $("#answerHelp").textContent = "Chế độ thi thật: lựa chọn của bạn được lưu lại, kết quả và đáp án chuẩn chỉ hiện sau khi bấm Nộp bài.";
+  } else if (strictSubmitted) {
+    $("#answerHelp").textContent = "Đề thi đã nộp. Bạn đang xem lại kết quả từng câu (không thể thay đổi lựa chọn).";
+  } else {
+    $("#answerHelp").textContent = "Chọn một hoặc nhiều phương án. Kết quả được kiểm tra khi bạn chuyển sang câu khác.";
+  }
+
+  $("#options").innerHTML = LETTERS.map(letter => {
+    const cls = optionClass(item, letter);
+    const selected = item.selectedAnswers.includes(letter);
+    const correct = question.correctAnswers.includes(letter);
+    let sub = "";
+    if (appState.editKeyMode) sub = correct ? "Đáp án đúng" : "Chưa chọn";
+    else if (strictInProgress) sub = selected ? "Đã chọn" : "";
+    else if (item.status === "correct" && correct) sub = "Đúng";
+    else if (item.status === "partial" && selected && correct) sub = "Đã chọn · còn thiếu";
+    else if ((item.status === "partial" || item.status === "wrong") && correct && !selected) sub = "Đáp án đúng";
+    else if (item.status === "wrong" && selected && !correct) sub = "Đã chọn · sai";
+    else if (strictSubmitted && item.status === "unanswered" && correct) sub = "Đáp án đúng";
+    else if (selected) sub = "Đã chọn";
+    return `<button class="option ${cls}" data-letter="${letter}" aria-pressed="${appState.editKeyMode?correct:selected}"><span>${letter}</span><span>${sub || "&nbsp;"}</span></button>`;
+  }).join("");
+
+  const result = $("#resultLine");
+  const dot = result.querySelector(".result-dot");
+  const text = result.querySelector("span:last-child");
+  dot.className = "result-dot " + (appState.editKeyMode ? "" : statusClass);
+  if (appState.editKeyMode) text.textContent = `Đáp án chuẩn hiện tại: ${question.correctAnswers.length ? question.correctAnswers.join(", ") : "chưa thiết lập"}.`;
+  else if (strictInProgress) text.textContent = item.selectedAnswers.length ? `Đã chọn: ${item.selectedAnswers.join(", ")}. Bấm Nộp bài khi hoàn thành đề thi.` : "Chưa chọn đáp án cho câu này.";
+  else if (item.status === "correct") text.textContent = "Bạn đã chọn chính xác toàn bộ đáp án đúng.";
+  else if (item.status === "partial") text.textContent = "Bạn chỉ chọn đáp án đúng, nhưng còn thiếu ít nhất một phương án.";
+  else if (item.status === "wrong") text.textContent = "Có ít nhất một phương án bạn chọn không thuộc đáp án chuẩn.";
+  else if (item.status === "unkeyed") text.textContent = "Bạn đã trả lời, nhưng câu này chưa được thiết lập đáp án chuẩn nên chưa thể chấm.";
+  else if (item.status === "pending") text.textContent = "Bạn vừa chỉnh lựa chọn. Chuyển câu để chấm lại câu hỏi này.";
+  else if (strictSubmitted) text.textContent = "Bạn đã bỏ trống câu hỏi này.";
+  else text.textContent = "Chưa có kết quả cho câu hỏi này.";
+
+  const revealKey = appState.editKeyMode || (!strictInProgress && (strictSubmitted || ["correct","partial","wrong"].includes(item.status)));
+  $("#answerKeyLine").classList.toggle("hidden", !revealKey);
+  $("#answerKeyLine").innerHTML = `Đáp án chuẩn: <strong>${question.correctAnswers.length ? escapeHtml(question.correctAnswers.join(", ")) : "Chưa thiết lập"}</strong>`;
+  const prevBtn = $("#prevBtn");
+  prevBtn.disabled = curIdx === 0;
+  prevBtn.textContent = "← Câu trước";
+  const isLast = curIdx === items.length - 1;
+  const canSubmitFromNext = isLast && isExamMode() && !appState.exam.submitted;
+  const nextBtn = $("#nextBtn");
+  nextBtn.disabled = isLast && !canSubmitFromNext;
+  nextBtn.className = canSubmitFromNext ? "btn success" : "btn next";
+  nextBtn.textContent = canSubmitFromNext
+    ? "✓ Nộp bài"
+    : isLast ? "Đã là câu cuối" : "Câu tiếp theo →";
+}
+
+function render() {
+  const hasQuestions = appState.questions.length > 0;
+  const inLearn = isLearnMode();
+  $("#emptyState").classList.toggle("hidden", hasQuestions);
+  $("#appContent").classList.toggle("hidden", !hasQuestions);
+  $("#stats").classList.toggle("hidden", !hasQuestions);
+  $("#createExamBtn").disabled = !hasQuestions;
+  $("#startLearnBtn").disabled = !hasQuestions;
+  $("#editKeyBtn").disabled = !hasQuestions || isStrictExamInProgress() || inLearn;
+  $("#exportBtn").disabled = !hasQuestions;
+  $("#resetBtn").disabled = !hasQuestions;
+  $("#resetBtn").textContent = inLearn ? "Học lại từ đầu" : (isExamMode() ? "Làm lại đề" : "Đặt lại bài");
+  $("#editKeyBtn").textContent = appState.editKeyMode ? "✓ Xong chỉnh đáp án" : "✎ Chỉnh đáp án chuẩn";
+  $("#editKeyBtn").classList.toggle("primary", appState.editKeyMode);
+  renderExamBar();
+  applyDockState();
+  if (!hasQuestions) return;
+  const strictInProgress = isStrictExamInProgress();
+  const filterSelect = $("#filterSelect");
+  filterSelect.disabled = inLearn;
+  for (const opt of filterSelect.options) {
+    opt.disabled = strictInProgress && ["correct","partial","wrong","unkeyed"].includes(opt.value);
+  }
+  if (strictInProgress && ["correct","partial","wrong","unkeyed"].includes(getActiveFilter())) {
+    setActiveFilter("all");
+  }
+  if (!inLearn) filterSelect.value = getActiveFilter();
+  renderStats();
+  renderQuestionGrid();
+  renderQuestion();
+  applyImageView();
+}
+
+function toggleOption(letter) {
+  if (isLearnMode()) {
+    const learn = appState.learn;
+    if (learn.roundComplete || !learn.queue.length) return;
+    if (learn.checked) {
+      showToast("Câu này đã chấm. Bấm 'Tiếp theo' hoặc nhấn phím → để sang câu kế tiếp.");
+      return;
+    }
+    const entry = getLearnCurrentEntry();
+    if (!entry) return;
+    const set = new Set(learn.currentSelected || []);
+    if (set.has(letter)) set.delete(letter); else set.add(letter);
+    learn.currentSelected = [...set].sort();
+    const required = Math.max(1, entry.question.correctAnswers.length);
+    if (learn.currentSelected.length >= required) {
+      checkLearnAnswer();
+      return;
+    }
+    render();
+    queueSave();
+    return;
+  }
+  const item = currentActiveItem();
+  if (!item) return;
+  const question = item.question;
+  if (appState.editKeyMode) {
+    const set = new Set(question.correctAnswers);
+    if (set.has(letter)) set.delete(letter); else set.add(letter);
+    question.correctAnswers = [...set].sort();
+    regradeAll();
+  } else if (isStrictExamSubmitted()) {
+    showToast("Đề thi đã nộp. Bấm 'Làm lại đề' hoặc 'Trộn đề mới' để làm bài mới.");
+    return;
+  } else if (isExamMode()) {
+    const resp = appState.exam.responses[question.id];
+    const set = new Set(resp.selectedAnswers);
+    if (set.has(letter)) set.delete(letter); else set.add(letter);
+    resp.selectedAnswers = [...set].sort();
+    if (isStrictExamInProgress()) {
+      resp.status = resp.selectedAnswers.length ? "pending" : "unanswered";
+    } else {
+      resp.status = resp.selectedAnswers.length ? (question.correctAnswers.length ? "pending" : "unkeyed") : "unanswered";
+    }
+  } else {
+    const set = new Set(question.selectedAnswers);
+    if (set.has(letter)) set.delete(letter); else set.add(letter);
+    question.selectedAnswers = [...set].sort();
+    question.status = question.selectedAnswers.length ? (question.correctAnswers.length ? "pending" : "unkeyed") : "unanswered";
+  }
+  render();
+  queueSave();
+}
+
+function clearAnswers() {
+  if (isLearnMode()) {
+    restartLearnSession();
+    return;
+  }
+  if (isExamMode()) {
+    retakeCurrentExam();
+    return;
+  }
+  for (const question of appState.questions) {
+    question.selectedAnswers = [];
+    question.status = "unanswered";
+  }
+  appState.editKeyMode = false;
+  lastGradedStatus = null;
+  render();
+  queueSave();
+  showToast("Đã đặt lại lựa chọn làm bài. Đáp án chuẩn được giữ nguyên.");
+}
+
+function exportResults() {
+  const items = getActiveItems();
+  const rows = [["Câu","Tên ảnh","Đáp án"]];
+  const hideGrades = isStrictExamInProgress();
+  items.forEach((it) => {
+    const letters = hideGrades
+      ? it.selectedAnswers
+      : (it.question.correctAnswers.length ? it.question.correctAnswers : it.selectedAnswers);
+    rows.push([
+      it.bankIndex + 1,
+      it.question.filename || it.question.name,
+      letters.join(" + ")
+    ]);
+  });
+  const csv = "\uFEFF" + rows.map(row => row.map(cell => `"${String(cell ?? "").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  downloadBlob(new Blob([csv],{type:"text/csv;charset=utf-8"}), "answers.csv");
+  showToast("Đã xuất file answers.csv.");
+}
+
+function getEligibleQuestions(source) {
+  const all = appState.questions;
+  if (source === "keyed") return all.filter(q => q.correctAnswers.length > 0);
+  if (source === "wrong_partial") return all.filter(q => q.status === "wrong" || q.status === "partial");
+  if (source === "unanswered") return all.filter(q => q.selectedAnswers.length === 0);
+  return all;
+}
+
+function syncExamTimer() {
+  clearInterval(examTimerInterval);
+  examTimerInterval = null;
+  if (!isExamMode() || appState.exam.submitted) return;
+  let tickCount = 0;
+  examTimerInterval = setInterval(() => {
+    if (!isExamMode() || appState.exam.submitted) {
+      clearInterval(examTimerInterval);
+      examTimerInterval = null;
+      return;
+    }
+    appState.exam.elapsedSec = (appState.exam.elapsedSec || 0) + 1;
+    if (appState.exam.timeLimitSec > 0) {
+      appState.exam.remainingSec = Math.max(0, appState.exam.remainingSec - 1);
+      const timerBadge = $("#examTimerBadge");
+      if (timerBadge) {
+        timerBadge.textContent = `⏱ ${formatDuration(appState.exam.remainingSec)}`;
+        timerBadge.classList.toggle("danger", appState.exam.remainingSec <= 60);
+      }
+      if (appState.exam.remainingSec <= 0) {
+        submitExam(true);
+        return;
+      }
+    }
+    tickCount++;
+    if (tickCount % 10 === 0) queueSave();
+  }, 1000);
+}
+
+function updateExamModalState(preserveCount = false) {
+  const source = $("#examSourceSelect").value;
+  const eligible = getEligibleQuestions(source);
+  const avail = eligible.length;
+  const totalBank = appState.questions.length;
+
+  const keyedCount = getEligibleQuestions("keyed").length;
+  const wrongCount = getEligibleQuestions("wrong_partial").length;
+  const unansCount = getEligibleQuestions("unanswered").length;
+  const opts = $("#examSourceSelect").options;
+  opts[0].textContent = `Tất cả câu trong bộ đề (${totalBank} câu)`;
+  opts[1].textContent = `Chỉ câu đã có đáp án chuẩn (${keyedCount} câu)`;
+  opts[2].textContent = `Chỉ câu làm sai hoặc thiếu (${wrongCount} câu)`;
+  opts[3].textContent = `Chỉ câu chưa làm (${unansCount} câu)`;
+
+  $("#examSourceCount").textContent = `Khả dụng: ${avail} câu`;
+  const countInput = $("#examCountInput");
+  countInput.max = Math.max(1, avail);
+  if (!preserveCount) {
+    countInput.value = avail ? Math.min(avail, Math.max(1, Math.min(30, avail))) : 0;
+  } else {
+    const cur = Number(countInput.value) || 1;
+    countInput.value = avail ? Math.min(Math.max(1, cur), avail) : 0;
+  }
+  $("#examCountHint").textContent = avail ? `Tối đa ${avail} câu` : "Không có câu phù hợp";
+
+  const curCount = Number(countInput.value);
+  $("#examCountChips").querySelectorAll("button[data-count]").forEach(btn => {
+    const raw = btn.dataset.count;
+    if (raw === "all") {
+      btn.disabled = avail === 0;
+      btn.classList.toggle("active", avail > 0 && curCount === avail);
+    } else {
+      const n = Number(raw);
+      btn.disabled = avail < n;
+      btn.classList.toggle("active", avail >= n && curCount === n);
+    }
+  });
+
+  const warn = $("#examFormWarn");
+  if (avail === 0) {
+    warn.textContent = "Không có câu hỏi nào phù hợp với nguồn đã chọn. Hãy chọn nguồn khác.";
+    warn.classList.remove("hidden");
+    $("#startExamBtn").disabled = true;
+  } else {
+    warn.classList.add("hidden");
+    $("#startExamBtn").disabled = false;
+  }
+}
+
+function openExamModal() {
+  if (!appState.questions.length) return;
+  const nextNum = (appState.examCounter || 0) + 1;
+  $("#examModalSubtitle").textContent = `Trộn ngẫu nhiên câu hỏi từ bộ đề hiện tại (${appState.questions.length} câu). Bộ đề gốc và tiến trình ôn tập của bạn vẫn được giữ nguyên.`;
+  $("#examTitleInput").value = `Đề thi #${nextNum}`;
+  $("#examSourceSelect").value = "all";
+  examFormGrading = "strict";
+  $("#examGradingCards").querySelectorAll(".radio-card").forEach(card => {
+    card.classList.toggle("active", card.dataset.grading === examFormGrading);
+  });
+  $("#examTimeInput").value = 0;
+  $("#examTimeChips").querySelectorAll(".chip").forEach(chip => {
+    chip.classList.toggle("active", chip.dataset.minutes === "0");
+  });
+  updateExamModalState(false);
+  $("#examModal").classList.remove("hidden");
+}
+
+function createExamFromForm(event) {
+  event.preventDefault();
+  const source = $("#examSourceSelect").value;
+  const eligible = getEligibleQuestions(source);
+  if (!eligible.length) return;
+  const count = Math.min(eligible.length, Math.max(1, parseInt($("#examCountInput").value, 10) || eligible.length));
+  const minutes = Math.max(0, Math.min(600, parseInt($("#examTimeInput").value, 10) || 0));
+  const nextNum = (appState.examCounter || 0) + 1;
+  const title = $("#examTitleInput").value.trim() || `Đề thi #${nextNum}`;
+
+  const picked = shuffleArray(eligible).slice(0, count);
+  const responses = {};
+  for (const q of picked) {
+    responses[q.id] = { selectedAnswers: [], status: "unanswered" };
+  }
+
+  leaveCurrentQuestion();
+  lastGradedStatus = null;
+  appState.examCounter = nextNum;
+  appState.editKeyMode = false;
+  appState.mode = "exam";
+  appState.exam = {
+    title,
+    source,
+    gradingMode: examFormGrading,
+    questionIds: picked.map(q => q.id),
+    responses,
+    currentIndex: 0,
+    filter: "all",
+    timeLimitSec: minutes * 60,
+    remainingSec: minutes * 60,
+    elapsedSec: 0,
+    submitted: false,
+    createdAt: Date.now(),
+    submittedAt: null
+  };
+
+  $("#examModal").classList.add("hidden");
+  syncExamTimer();
+  render();
+  queueSave();
+  showToast(`Đã tạo "${title}" gồm ${count} câu đã trộn ngẫu nhiên.`);
+}
+
+function submitExam(auto = false) {
+  if (!isExamMode() || appState.exam.submitted) return;
+  const exam = appState.exam;
+  const items = getActiveItems();
+  const unansweredCount = items.filter(it => it.selectedAnswers.length === 0).length;
+  if (!auto && unansweredCount > 0) {
+    if (!confirm(`Bạn còn ${unansweredCount} câu chưa trả lời. Bạn vẫn muốn nộp bài và chấm điểm ngay?`)) return;
+  }
+
+  clearInterval(examTimerInterval);
+  examTimerInterval = null;
+
+  for (const it of items) {
+    exam.responses[it.question.id].status = gradeQuestion(it.selectedAnswers, it.question.correctAnswers);
+  }
+  exam.submitted = true;
+  exam.submittedAt = Date.now();
+  exam.filter = "all";
+  render();
+  queueSave();
+  openExamResultModal();
+  if (auto) showToast("Hết thời gian làm bài! Hệ thống đã tự động nộp và chấm điểm.", 5000);
+}
+
+function openExamResultModal() {
+  if (!isExamMode() || !appState.exam.submitted) return;
+  const exam = appState.exam;
+  const items = getActiveItems();
+  const total = items.length;
+  const correct = items.filter(it => it.status === "correct").length;
+  const partial = items.filter(it => it.status === "partial").length;
+  const wrong = items.filter(it => it.status === "wrong").length;
+  const unanswered = items.filter(it => it.status === "unanswered").length;
+  const unkeyed = items.filter(it => it.status === "unkeyed").length;
+  const gradedDenom = Math.max(0, total - unkeyed);
+  const pct = gradedDenom ? Math.round((correct / gradedDenom) * 100) : 0;
+
+  $("#examResultTitle").textContent = `Kết quả · ${exam.title}`;
+  $("#examResultMeta").textContent = `Tổng ${total} câu hỏi được trộn từ bộ đề gốc.`;
+  $("#resScoreBig").textContent = `${correct} / ${gradedDenom || total}`;
+  $("#resScoreNote").textContent = unkeyed > 0 ? `Tính trên ${gradedDenom} câu có đáp án chuẩn` : "Tất cả câu đều có đáp án chuẩn";
+  $("#resScorePct").textContent = `${pct}%`;
+  $("#resTimeSpent").textContent = exam.elapsedSec > 0 ? `Thời gian làm: ${formatDuration(exam.elapsedSec)}` : "";
+  $("#resCorrect").textContent = correct;
+  $("#resPartial").textContent = partial;
+  $("#resWrong").textContent = wrong;
+  $("#resUnanswered").textContent = unanswered;
+
+  const unkeyedNote = $("#resUnkeyedNote");
+  if (unkeyed > 0) {
+    unkeyedNote.textContent = `Lưu ý: có ${unkeyed} câu bạn đã trả lời nhưng chưa có đáp án chuẩn nên không tính vào tỷ lệ đúng.`;
+    unkeyedNote.classList.remove("hidden");
+  } else {
+    unkeyedNote.classList.add("hidden");
+  }
+  $("#examResultModal").classList.remove("hidden");
+}
+
+function retakeCurrentExam() {
+  if (!isExamMode()) return;
+  const exam = appState.exam;
+  for (const qId of exam.questionIds) {
+    exam.responses[qId] = { selectedAnswers: [], status: "unanswered" };
+  }
+  exam.currentIndex = 0;
+  exam.filter = "all";
+  exam.remainingSec = exam.timeLimitSec;
+  exam.elapsedSec = 0;
+  exam.submitted = false;
+  exam.submittedAt = null;
+  appState.editKeyMode = false;
+  lastGradedStatus = null;
+  $("#examResultModal").classList.add("hidden");
+  syncExamTimer();
+  render();
+  queueSave();
+  showToast(`Đã làm mới đề "${exam.title}". Chúc bạn làm bài tốt!`);
+}
+
+function switchMode(targetMode) {
+  if (targetMode === appState.mode) return;
+  if (targetMode === "exam" && (!appState.exam || !appState.exam.questionIds?.length)) return;
+  if (targetMode === "learn" && (!appState.learn || !appState.learn.questionIds?.length)) {
+    openLearnModal();
+    return;
+  }
+  if (!isLearnMode()) leaveCurrentQuestion();
+  lastGradedStatus = null;
+  appState.mode = targetMode;
+  if (isStrictExamInProgress() || isLearnMode()) appState.editKeyMode = false;
+  if (!appState.imageView.locked) resetImageView(false);
+  syncExamTimer();
+  render();
+  queueSave();
+  if (isLearnMode() && appState.learn.roundComplete) {
+    openLearnRoundModal();
+  }
+}
+
+function getLearnEligibleQuestions(source) {
+  const keyed = appState.questions.filter(q => Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0);
+  if (source === "wrong_partial") return keyed.filter(q => q.status === "wrong" || q.status === "partial");
+  if (source === "unanswered") return keyed.filter(q => q.selectedAnswers.length === 0);
+  return keyed;
+}
+
+function startNextLearnRound(incrementRound = true) {
+  const learn = appState.learn;
+  if (!learn) return false;
+  const learningIds = learn.questionIds.filter(id => learn.items[id]?.state === "LEARNING");
+  const notStudiedIds = learn.questionIds.filter(id => !learn.items[id] || learn.items[id].state === "NOT_STUDIED");
+  if (!learningIds.length && !notStudiedIds.length) {
+    learn.queue = [];
+    learn.roundComplete = true;
+    learn.sessionComplete = true;
+    return false;
+  }
+  const roundSize = Math.max(1, Number(learn.roundSize) || 7);
+  const picked = shuffleArray(learningIds).slice(0, roundSize);
+  if (picked.length < roundSize) {
+    picked.push(...shuffleArray(notStudiedIds).slice(0, roundSize - picked.length));
+  }
+  learn.queue = shuffleArray(picked);
+  if (incrementRound) learn.roundNumber = (learn.roundNumber || 1) + 1;
+  learn.currentSelected = [];
+  learn.checked = false;
+  learn.lastCheckStatus = null;
+  learn.roundComplete = false;
+  learn.sessionComplete = false;
+  return true;
+}
+
+function updateLearnModalState() {
+  const totalKeyed = getLearnEligibleQuestions("all_keyed").length;
+  const wrongKeyed = getLearnEligibleQuestions("wrong_partial").length;
+  const unansKeyed = getLearnEligibleQuestions("unanswered").length;
+  const sel = $("#learnSourceSelect");
+  sel.options[0].textContent = `Tất cả câu có đáp án chuẩn (${totalKeyed} câu)`;
+  sel.options[1].textContent = `Chỉ câu làm sai hoặc thiếu (${wrongKeyed} câu có đáp án)`;
+  sel.options[2].textContent = `Chỉ câu chưa làm (${unansKeyed} câu có đáp án)`;
+
+  const avail = getLearnEligibleQuestions(sel.value).length;
+  $("#learnSourceCount").textContent = `Khả dụng: ${avail} câu`;
+
+  const sizeInput = $("#learnRoundSizeInput");
+  const curSize = Math.max(1, parseInt(sizeInput.value, 10) || 7);
+  $("#learnRoundSizeChips").querySelectorAll("button[data-size]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.size) === curSize);
+  });
+  $("#learnStreakChips").querySelectorAll("button[data-streak]").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.streak) === learnFormTargetStreak);
+  });
+
+  const warn = $("#learnFormWarn");
+  if (totalKeyed === 0) {
+    warn.textContent = "Bộ đề hiện chưa có câu nào được thiết lập đáp án chuẩn. Hãy dùng nút '✎ Chỉnh đáp án chuẩn' hoặc nạp file ZIP có kèm answers.csv trước khi bắt đầu Học (Learn).";
+    warn.classList.remove("hidden");
+    $("#confirmStartLearnBtn").disabled = true;
+  } else if (avail === 0) {
+    warn.textContent = "Không có câu hỏi nào có đáp án chuẩn phù hợp với nguồn đã chọn. Hãy chọn nguồn khác.";
+    warn.classList.remove("hidden");
+    $("#confirmStartLearnBtn").disabled = true;
+  } else {
+    warn.classList.add("hidden");
+    $("#confirmStartLearnBtn").disabled = false;
+  }
+}
+
+function openLearnModal() {
+  if (!appState.questions.length) return;
+  const totalKeyed = getLearnEligibleQuestions("all_keyed").length;
+  if (totalKeyed === 0) {
+    showToast("Chưa có câu nào có đáp án chuẩn. Hãy dùng 'Chỉnh đáp án chuẩn' hoặc nạp answers.csv.", 4500);
+  }
+  $("#learnSourceSelect").value = appState.learn?.source || "all_keyed";
+  $("#learnRoundSizeInput").value = appState.learn?.roundSize || 7;
+  learnFormTargetStreak = appState.learn?.targetStreak || 2;
+  updateLearnModalState();
+  $("#learnModal").classList.remove("hidden");
+}
+
+function createLearnSessionFromForm(event) {
+  event.preventDefault();
+  const source = $("#learnSourceSelect").value;
+  const eligible = getLearnEligibleQuestions(source);
+  if (!eligible.length) return;
+  const roundSize = Math.max(1, Math.min(50, parseInt($("#learnRoundSizeInput").value, 10) || 7));
+  const targetStreak = Math.max(1, Math.min(5, Number(learnFormTargetStreak) || 2));
+
+  const items = {};
+  for (const q of eligible) {
+    items[q.id] = { state: "NOT_STUDIED", streak: 0, wrongCount: 0, attempts: 0 };
+  }
+
+  if (!isLearnMode()) leaveCurrentQuestion();
+  lastGradedStatus = null;
+  appState.editKeyMode = false;
+  appState.mode = "learn";
+  appState.learn = {
+    source,
+    roundSize,
+    targetStreak,
+    roundNumber: 1,
+    questionIds: eligible.map(q => q.id),
+    items,
+    queue: [],
+    currentSelected: [],
+    checked: false,
+    lastCheckStatus: null,
+    roundComplete: false,
+    sessionComplete: false
+  };
+  startNextLearnRound(false);
+  $("#learnModal").classList.add("hidden");
+  $("#learnRoundModal").classList.add("hidden");
+  syncExamTimer();
+  render();
+  queueSave();
+  showToast(`Đã bắt đầu phiên Học (${eligible.length} câu · ${roundSize} câu/vòng · thành thạo sau ${targetStreak} lần đúng liên tiếp).`, 4200);
+}
+
+function checkLearnAnswer() {
+  if (!isLearnMode()) return;
+  const learn = appState.learn;
+  if (learn.checked || !learn.queue.length) return;
+  const entry = getLearnCurrentEntry();
+  if (!entry) return;
+
+  const selected = [...(learn.currentSelected || [])].sort();
+  const result = selected.length ? gradeQuestion(selected, entry.question.correctAnswers) : "wrong";
+  entry.item.attempts += 1;
+
+  if (result === "correct") {
+    entry.item.streak += 1;
+    entry.item.state = entry.item.streak >= learn.targetStreak ? "MASTERED" : "LEARNING";
+  } else {
+    entry.item.streak = 0;
+    entry.item.wrongCount += 1;
+    entry.item.state = "LEARNING";
+  }
+
+  learn.checked = true;
+  learn.lastCheckStatus = result;
+  lastGradedStatus = result;
+  render();
+  queueSave();
+}
+
+function advanceLearnQueue() {
+  if (!isLearnMode()) return;
+  const learn = appState.learn;
+  if (!learn.checked || !learn.queue.length) return;
+
+  const qId = learn.queue.shift();
+  if (learn.lastCheckStatus !== "correct") {
+    const insertAt = Math.min(2, learn.queue.length);
+    learn.queue.splice(insertAt, 0, qId);
+  }
+
+  learn.currentSelected = [];
+  learn.checked = false;
+  learn.lastCheckStatus = null;
+  if (!appState.imageView.locked) resetImageView(false);
+
+  if (!learn.queue.length) {
+    const stats = getLearnStats(learn);
+    learn.roundComplete = true;
+    learn.sessionComplete = stats.mastered >= stats.total;
+    render();
+    queueSave();
+    openLearnRoundModal();
+    return;
+  }
+
+  render();
+  queueSave();
+}
+
+function openLearnRoundModal() {
+  if (!isLearnMode()) return;
+  const learn = appState.learn;
+  const stats = getLearnStats(learn);
+  const doneAll = stats.mastered >= stats.total && stats.total > 0;
+
+  $("#learnRoundTitle").textContent = doneAll
+    ? "🎉 Xuất sắc! Bạn đã thành thạo toàn bộ bộ câu hỏi"
+    : `Hoàn thành vòng #${learn.roundNumber}`;
+  $("#learnRoundSubtitle").textContent = doneAll
+    ? `Bạn đã trả lời đúng liên tiếp ${learn.targetStreak} lần cho tất cả ${stats.total} câu hỏi trong phiên học này.`
+    : `Đã kết thúc vòng #${learn.roundNumber}. Các câu chưa thành thạo sẽ tiếp tục được ưu tiên ôn ở vòng sau.`;
+
+  $("#learnResMastered").textContent = `${stats.mastered} / ${stats.total}`;
+  $("#learnResNote").textContent = `Ngưỡng thành thạo: ${learn.targetStreak} lần đúng liên tiếp`;
+  $("#learnResPct").textContent = `${stats.pct}%`;
+  $("#learnResBar").style.width = `${stats.pct}%`;
+  $("#learnCntMastered").textContent = stats.mastered;
+  $("#learnCntLearning").textContent = stats.learning;
+  $("#learnCntNotStudied").textContent = stats.notStudied;
+
+  const byId = new Map(appState.questions.map(q => [q.id, q]));
+  const missed = learn.questionIds
+    .map(id => ({ id, q: byId.get(id), item: learn.items[id] }))
+    .filter(x => x.q && x.item && x.item.wrongCount > 0)
+    .sort((a, b) => b.item.wrongCount - a.item.wrongCount)
+    .slice(0, 6);
+
+  const wrongSec = $("#learnWrongSection");
+  const wrongList = $("#learnWrongList");
+  if (missed.length) {
+    wrongSec.classList.remove("hidden");
+    wrongList.innerHTML = missed.map(x => `
+      <div class="wrong-item">
+        <span class="wrong-item-name" title="${escapeHtml(x.q.name)}">${escapeHtml(x.q.name)}</span>
+        <span class="wrong-item-meta">Sai <strong>${x.item.wrongCount}</strong> lần · Đáp án: <strong>${escapeHtml(x.q.correctAnswers.join(", "))}</strong></span>
+      </div>
+    `).join("");
+  } else {
+    wrongSec.classList.add("hidden");
+    wrongList.innerHTML = "";
+  }
+
+  const nextBtn = $("#learnNextRoundBtn");
+  nextBtn.classList.toggle("hidden", doneAll);
+  if (!doneAll) nextBtn.textContent = `▶ Tiếp tục vòng #${learn.roundNumber + 1}`;
+
+  $("#learnRoundModal").classList.remove("hidden");
+}
+
+function restartLearnSession() {
+  if (!isLearnMode()) return;
+  const learn = appState.learn;
+  for (const id of learn.questionIds) {
+    learn.items[id] = { state: "NOT_STUDIED", streak: 0, wrongCount: 0, attempts: 0 };
+  }
+  learn.roundNumber = 1;
+  lastGradedStatus = null;
+  startNextLearnRound(false);
+  $("#learnRoundModal").classList.add("hidden");
+  render();
+  queueSave();
+  showToast("Đã đặt lại phiên Học từ đầu.");
+}
+
+function exportAnswerKey() {
+  const data = {
+    format: "quiz-studio-answer-key-v1",
+    exportedAt: new Date().toISOString(),
+    questions: appState.questions.map((q,i) => ({number:i+1,name:q.name,filename:q.filename,correctAnswers:q.correctAnswers}))
+  };
+  downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}), "quiz-answer-key.json");
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;a.download = filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function mimeForName(name) {
+  const ext = name.split(".").pop().toLowerCase();
+  return ({png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",gif:"image/gif",bmp:"image/bmp",avif:"image/avif"})[ext] || "application/octet-stream";
+}
+
+function isImageName(name) {
+  return /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(name);
+}
+
+function decodeZipName(bytes, flags) {
+  try {
+    if (flags & 0x0800) return new TextDecoder("utf-8").decode(bytes);
+    return new TextDecoder("utf-8").decode(bytes);
+  } catch (_) {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
+async function inflateRaw(bytes) {
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("Trình duyệt này chưa hỗ trợ giải nén ZIP trực tiếp. Hãy dùng Chrome hoặc Edge phiên bản mới.");
+  }
+  let stream;
+  try {
+    stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  } catch (error) {
+    throw new Error("Không thể giải nén mục ZIP. Hãy dùng file ZIP chuẩn hoặc Chrome/Edge mới nhất.");
+  }
+  return await new Response(stream).blob();
+}
+
+async function extractImagesFromZip(file) {
+  const buffer = await file.arrayBuffer();
+  const view = new DataView(buffer);
+  const minEocd = Math.max(0, buffer.byteLength - 65557);
+  let eocd = -1;
+  for (let i = buffer.byteLength - 22; i >= minEocd; i--) {
+    if (view.getUint32(i,true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Không tìm thấy cấu trúc ZIP hợp lệ.");
+  const diskNo = view.getUint16(eocd+4,true);
+  const cdDisk = view.getUint16(eocd+6,true);
+  if (diskNo !== 0 || cdDisk !== 0) throw new Error("Không hỗ trợ ZIP chia thành nhiều phần.");
+  const entryCount = view.getUint16(eocd+10,true);
+  let cursor = view.getUint32(eocd+16,true);
+  if (entryCount === 0xffff || cursor === 0xffffffff) throw new Error("ZIP64 chưa được hỗ trợ. Hãy nén lại thành ZIP thông thường.");
+  const files = [];
+  const errors = [];
+  let answersCsv = null;
+  for (let i=0;i<entryCount;i++) {
+    if (cursor + 46 > buffer.byteLength || view.getUint32(cursor,true) !== 0x02014b50) break;
+    const flags = view.getUint16(cursor+8,true);
+    const method = view.getUint16(cursor+10,true);
+    const compressedSize = view.getUint32(cursor+20,true);
+    const uncompressedSize = view.getUint32(cursor+24,true);
+    const nameLength = view.getUint16(cursor+28,true);
+    const extraLength = view.getUint16(cursor+30,true);
+    const commentLength = view.getUint16(cursor+32,true);
+    const localOffset = view.getUint32(cursor+42,true);
+    const nameBytes = new Uint8Array(buffer,cursor+46,nameLength);
+    const name = decodeZipName(nameBytes,flags).replace(/\\/g,"/");
+    cursor += 46 + nameLength + extraLength + commentLength;
+
+    const isAnswersCsv = name.split("/").pop().toLowerCase() === "answers.csv";
+    if ((!isImageName(name) && !isAnswersCsv) || name.endsWith("/") || name.includes("/__MACOSX/") || name.startsWith("__MACOSX/") || name.split("/").pop().startsWith(".")) continue;
+    if (flags & 1) { errors.push(`${name}: file được mã hóa, đã bỏ qua`); continue; }
+    if (compressedSize === 0xffffffff || uncompressedSize === 0xffffffff || localOffset === 0xffffffff) {
+      errors.push(`${name}: ZIP64, đã bỏ qua`);continue;
+    }
+    try {
+      if (localOffset + 30 > buffer.byteLength || view.getUint32(localOffset,true) !== 0x04034b50) throw new Error("header không hợp lệ");
+      const localNameLength = view.getUint16(localOffset+26,true);
+      const localExtraLength = view.getUint16(localOffset+28,true);
+      const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+      if (dataStart + compressedSize > buffer.byteLength) throw new Error("dữ liệu bị thiếu");
+      const compressed = new Uint8Array(buffer,dataStart,compressedSize);
+      let blob;
+      if (method === 0) blob = new Blob([compressed],{type:mimeForName(name)});
+      else if (method === 8) {
+        const inflated = await inflateRaw(compressed);
+        blob = new Blob([inflated],{type:mimeForName(name)});
+      } else throw new Error(`phương thức nén ${method} không được hỗ trợ`);
+      if (uncompressedSize && blob.size !== uncompressedSize) throw new Error("kích thước giải nén không khớp");
+      if (isAnswersCsv) {
+        const csvText = await blob.text();
+        // Ưu tiên answers.csv ở thư mục gốc; nếu không có thì dùng file trong thư mục con.
+        if (answersCsv === null || name.split("/").length === 1) answersCsv = csvText;
+      } else {
+        files.push({name,blob});
+      }
+    } catch (error) {
+      errors.push(`${name}: ${error.message}`);
+    }
+  }
+  files.sort((a,b)=>a.name.localeCompare(b.name,"vi",{numeric:true,sensitivity:"base"}));
+  return {files,errors,answersCsv};
+}
+
+
+function parseCsvRows(text) {
+  const source = String(text || "").replace(/^\uFEFF/, "");
+  const firstLine = source.split(/\r?\n/, 1)[0] || "";
+  const delimiterCounts = {",":0, ";":0, "\t":0};
+  let quoted = false;
+  for (let i=0;i<firstLine.length;i++) {
+    const ch = firstLine[i];
+    if (ch === '"' && firstLine[i+1] === '"') { i++; continue; }
+    if (ch === '"') quoted = !quoted;
+    else if (!quoted && Object.prototype.hasOwnProperty.call(delimiterCounts,ch)) delimiterCounts[ch]++;
+  }
+  const delimiter = Object.entries(delimiterCounts).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
+  for (let i=0;i<source.length;i++) {
+    const ch = source[i];
+    if (ch === '"') {
+      if (inQuotes && source[i+1] === '"') { field += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === delimiter && !inQuotes) {
+      row.push(field); field = "";
+    } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && source[i+1] === "\n") i++;
+      row.push(field);
+      if (row.some(cell => String(cell).trim() !== "")) rows.push(row);
+      row = []; field = "";
+    } else {
+      field += ch;
+    }
+  }
+  if (field.length || row.length) {
+    row.push(field);
+    if (row.some(cell => String(cell).trim() !== "")) rows.push(row);
+  }
+  return rows;
+}
+
+function normalizeCsvHeader(value) {
+  return String(value || "").trim().toLowerCase().replace(/đ/g,"d")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+}
+
+function normalizeImageKey(value) {
+  let name = String(value || "").trim().replace(/\\/g,"/").split("/").pop() || "";
+  name = name.replace(/\.[^.]+$/,"");
+  return name.toLowerCase().replace(/đ/g,"d").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+}
+
+function parseAnswerLetters(value) {
+  const tokens = String(value || "").toUpperCase().replace(/[()[\]{}]/g," ")
+    .split(/[\s,;|/+&]+/).filter(Boolean);
+  return [...new Set(tokens.filter(token => /^[A-G]$/.test(token)))].sort();
+}
+
+function buildAnswerMap(files, csvText) {
+  const byIndex = new Map();
+  if (!csvText) return {byIndex, matchedRows:0, totalRows:0, unmatchedRows:0, error:null};
+
+  const rows = parseCsvRows(csvText);
+  if (rows.length < 2) return {byIndex, matchedRows:0, totalRows:0, unmatchedRows:0,error:"answers.csv không có dữ liệu."};
+
+  const headers = rows[0].map(normalizeCsvHeader);
+  const questionCol = headers.findIndex(h => h === "cau" || h.includes("question") || h === "stt");
+  const imageCol = headers.findIndex(h => h.includes("tenanh") || h.includes("image") || h.includes("filename") || h.includes("file"));
+  const answerCol = headers.findIndex(h => h.includes("dapan") || h.includes("answer") || h.includes("correct"));
+
+  if (answerCol < 0 || (questionCol < 0 && imageCol < 0)) {
+    return {byIndex,matchedRows:0,totalRows:rows.length-1,unmatchedRows:rows.length-1,error:"Không nhận diện được cột đáp án. Cần có cột Câu hoặc Tên ảnh và cột Đáp án."};
+  }
+
+  const imageIndex = new Map();
+  files.forEach((file,index) => {
+    const fullKey = normalizeImageKey(file.name);
+    const baseKey = normalizeImageKey(file.name.split("/").pop());
+    if (fullKey) imageIndex.set(fullKey,index);
+    if (baseKey) imageIndex.set(baseKey,index);
+  });
+
+  let matchedRows = 0, totalRows = 0, unmatchedRows = 0;
+  const seen = new Set();
+  for (const row of rows.slice(1)) {
+    const answerLetters = parseAnswerLetters(row[answerCol] || "");
+    if (!answerLetters.length) continue;
+    totalRows++;
+
+    const imageName = imageCol >= 0 ? String(row[imageCol] || "").trim() : "";
+    const imageKey = normalizeImageKey(imageName);
+    let targetIndex = imageKey && imageIndex.has(imageKey) ? imageIndex.get(imageKey) : -1;
+
+    if (targetIndex < 0 && questionCol >= 0) {
+      const questionMatch = String(row[questionCol] || "").match(/\d+/);
+      if (questionMatch) {
+        const questionNumber = Number(questionMatch[0]);
+        if (Number.isInteger(questionNumber) && questionNumber >= 1 && questionNumber <= files.length) {
+          targetIndex = questionNumber - 1;
+        }
+      }
+    }
+
+    if (targetIndex < 0) {
+      unmatchedRows++;
+      continue;
+    }
+
+    byIndex.set(targetIndex, answerLetters);
+    seen.add(targetIndex);
+    matchedRows++;
+  }
+
+  return {byIndex,matchedRows,totalRows,unmatchedRows,uniqueQuestions:seen.size,error:null};
+}
+
+function displayNameFromPath(path,index) {
+  const filename = path.split("/").pop() || path;
+  const base = filename.replace(/\.[^.]+$/,"");
+  return base || `Câu ${index+1}`;
+}
+
+async function importZip(file) {
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith(".zip")) {
+    showToast("Vui lòng chọn file có định dạng .zip.");
+    return;
+  }
+  if (appState.questions.length && !confirm("Nạp ZIP mới sẽ thay thế bộ đề hiện tại. Tiến trình hiện tại sẽ bị thay thế. Bạn muốn tiếp tục?")) return;
+  const importButtons = [$("#importBtn"),$("#emptyImportBtn")];
+  importButtons.forEach(btn=>{if(btn)btn.disabled=true;});
+  showToast("Đang đọc và giải nén ZIP…",6000);
+  try {
+    const {files,errors,answersCsv} = await extractImagesFromZip(file);
+    if (!files.length) throw new Error("Không tìm thấy ảnh hợp lệ trong ZIP. Hãy kiểm tra ZIP có chứa PNG/JPG/WEBP/GIF/BMP/AVIF không.");
+
+    const answerInfo = buildAnswerMap(files, answersCsv);
+    revokeImageUrls();
+    clearInterval(examTimerInterval);
+    examTimerInterval = null;
+    lastGradedStatus = null;
+    appState = {
+      questions: files.map((item,index)=>({
+        id: `${Date.now()}-${index}-${Math.random().toString(16).slice(2,8)}`,
+        filename: item.name.split("/").pop(),
+        path: item.name,
+        name: displayNameFromPath(item.name,index),
+        blob: item.blob,
+        selectedAnswers: [],
+        correctAnswers: answerInfo.byIndex.get(index) || [],
+        status: "unanswered"
+      })),
+      currentIndex:0,
+      filter:"all",
+      editKeyMode:false,
+      mode:"bank",
+      examCounter:0,
+      exam:null,
+      learn:null,
+      imageView:defaultImageView(),
+      dockCollapsed:false
+    };
+    render();
+    queueSave();
+
+    let message = `Đã nạp ${files.length} ảnh thành ${files.length} câu hỏi.`;
+    if (answersCsv) {
+      if (answerInfo.error) message += ` Không đọc được đáp án: ${answerInfo.error}`;
+      else message += ` Đã tự động ghép đáp án cho ${answerInfo.uniqueQuestions || 0}/${files.length} câu (${answerInfo.matchedRows}/${answerInfo.totalRows} dòng CSV).`;
+      if (answerInfo.unmatchedRows) message += ` Không ghép được ${answerInfo.unmatchedRows} dòng.`;
+    } else {
+      message += " Không tìm thấy answers.csv nên đáp án chuẩn đang để trống.";
+    }
+    if (errors.length) message += ` Bỏ qua ${errors.length} mục không đọc được.`;
+    showToast(message,7000);
+    if (errors.length) console.warn("ZIP import warnings:",errors);
+    if (answersCsv && answerInfo.error) console.warn("answers.csv warning:",answerInfo.error);
+  } catch (error) {
+    console.error(error);
+    showToast(error.message || "Không thể đọc file ZIP.",6000);
+  } finally {
+    importButtons.forEach(btn=>{if(btn)btn.disabled=false;});
+    $("#zipInput").value = "";
+  }
+}
+
+$("#importBtn").addEventListener("click",()=>$("#zipInput").click());
+$("#emptyImportBtn").addEventListener("click",()=>$("#zipInput").click());
+$("#zipInput").addEventListener("change",event=>importZip(event.target.files[0]));
+$("#createExamBtn").addEventListener("click", openExamModal);
+$("#startLearnBtn").addEventListener("click", openLearnModal);
+$("#tabBank").addEventListener("click", () => switchMode("bank"));
+$("#tabExam").addEventListener("click", () => switchMode("exam"));
+$("#tabLearn").addEventListener("click", () => switchMode("learn"));
+$("#learnSummaryBtn").addEventListener("click", openLearnRoundModal);
+$("#learnConfigBtn").addEventListener("click", openLearnModal);
+$("#learnSourceSelect").addEventListener("change", updateLearnModalState);
+$("#learnRoundSizeInput").addEventListener("input", updateLearnModalState);
+$("#learnRoundSizeChips").addEventListener("click", event => {
+  const btn = event.target.closest("button[data-size]");
+  if (!btn) return;
+  $("#learnRoundSizeInput").value = btn.dataset.size;
+  updateLearnModalState();
+});
+$("#learnStreakChips").addEventListener("click", event => {
+  const btn = event.target.closest("button[data-streak]");
+  if (!btn) return;
+  learnFormTargetStreak = Number(btn.dataset.streak) || 2;
+  updateLearnModalState();
+});
+$("#learnForm").addEventListener("submit", createLearnSessionFromForm);
+$("#cancelLearnModal").addEventListener("click", () => $("#learnModal").classList.add("hidden"));
+$("#learnModal").addEventListener("click", event => {
+  if (event.target === $("#learnModal")) $("#learnModal").classList.add("hidden");
+});
+$("#learnRoundModal").addEventListener("click", event => {
+  if (event.target === $("#learnRoundModal")) $("#learnRoundModal").classList.add("hidden");
+});
+$("#learnNewConfigBtn").addEventListener("click", () => {
+  $("#learnRoundModal").classList.add("hidden");
+  openLearnModal();
+});
+$("#learnRestartBtn").addEventListener("click", () => {
+  if (confirm("Học lại phiên Learn này từ đầu? Toàn bộ trạng thái thành thạo trong phiên sẽ đặt lại.")) restartLearnSession();
+});
+$("#learnNextRoundBtn").addEventListener("click", () => {
+  $("#learnRoundModal").classList.add("hidden");
+  startNextLearnRound(true);
+  render();
+  queueSave();
+});
+$("#submitExamBtn").addEventListener("click", () => submitExam(false));
+$("#viewResultBtn").addEventListener("click", openExamResultModal);
+$("#reshuffleExamBtn").addEventListener("click", openExamModal);
+
+$("#examSourceSelect").addEventListener("change", () => updateExamModalState(false));
+$("#examCountInput").addEventListener("input", () => updateExamModalState(true));
+$("#examCountChips").addEventListener("click", event => {
+  const btn = event.target.closest("button[data-count]");
+  if (!btn || btn.disabled) return;
+  const avail = getEligibleQuestions($("#examSourceSelect").value).length;
+  $("#examCountInput").value = btn.dataset.count === "all" ? avail : Math.min(avail, Number(btn.dataset.count));
+  updateExamModalState(true);
+});
+$("#examGradingCards").addEventListener("click", event => {
+  const card = event.target.closest(".radio-card[data-grading]");
+  if (!card) return;
+  examFormGrading = card.dataset.grading;
+  $("#examGradingCards").querySelectorAll(".radio-card").forEach(c => c.classList.toggle("active", c === card));
+});
+$("#examTimeInput").addEventListener("input", () => {
+  const val = String(Math.max(0, parseInt($("#examTimeInput").value, 10) || 0));
+  $("#examTimeChips").querySelectorAll(".chip").forEach(chip => chip.classList.toggle("active", chip.dataset.minutes === val));
+});
+$("#examTimeChips").addEventListener("click", event => {
+  const chip = event.target.closest("button[data-minutes]");
+  if (!chip) return;
+  $("#examTimeInput").value = chip.dataset.minutes;
+  $("#examTimeChips").querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === chip));
+});
+$("#examForm").addEventListener("submit", createExamFromForm);
+$("#cancelExamModal").addEventListener("click", () => $("#examModal").classList.add("hidden"));
+$("#examModal").addEventListener("click", event => {
+  if (event.target === $("#examModal")) $("#examModal").classList.add("hidden");
+});
+$("#examResultModal").addEventListener("click", event => {
+  if (event.target === $("#examResultModal")) $("#examResultModal").classList.add("hidden");
+});
+$("#resExportBtn").addEventListener("click", exportResults);
+$("#resRetakeBtn").addEventListener("click", () => {
+  if (confirm("Làm lại đề thi này với cùng thứ tự câu hỏi? Lựa chọn hiện tại sẽ được xóa.")) retakeCurrentExam();
+});
+$("#resNewExamBtn").addEventListener("click", () => {
+  $("#examResultModal").classList.add("hidden");
+  openExamModal();
+});
+$("#resReviewBtn").addEventListener("click", () => $("#examResultModal").classList.add("hidden"));
+
+$("#zoomOutBtn").addEventListener("click", () => adjustImageZoom(-0.1));
+$("#zoomInBtn").addEventListener("click", () => adjustImageZoom(0.1));
+$("#resetViewBtn").addEventListener("click", () => resetImageView(true));
+$("#lockViewBtn").addEventListener("click", toggleImageViewLock);
+
+(() => {
+  const stage = $("#imageStage");
+  let dragState = null;
+
+  stage.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || !appState.questions.length || event.target.closest(".image-floating-nav")) return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    dragState = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      origPanX: appState.imageView.panX,
+      origPanY: appState.imageView.panY,
+      width: rect.width,
+      height: rect.height,
+      moved: false
+    };
+    stage.setPointerCapture(event.pointerId);
+    stage.classList.add("dragging");
+  });
+
+  stage.addEventListener("pointermove", event => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    const dx = event.clientX - dragState.startX;
+    const dy = event.clientY - dragState.startY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragState.moved = true;
+    const nextPanX = dragState.origPanX + (dx / dragState.width) * 100;
+    const nextPanY = dragState.origPanY + (dy / dragState.height) * 100;
+    appState.imageView = normalizeImageView({ ...appState.imageView, panX: nextPanX, panY: nextPanY });
+    applyImageView();
+  });
+
+  const endDrag = event => {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    const moved = dragState.moved;
+    dragState = null;
+    stage.classList.remove("dragging");
+    if (moved) queueSave();
+  };
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+
+  stage.addEventListener("wheel", event => {
+    if (!appState.questions.length) return;
+    event.preventDefault();
+    const step = event.deltaY < 0 ? 0.1 : -0.1;
+    adjustImageZoom(step);
+  }, { passive: false });
+
+  stage.addEventListener("dblclick", event => {
+    if (!appState.questions.length || event.target.closest(".image-floating-nav")) return;
+    const v = appState.imageView;
+    if (Math.round(v.zoom * 100) === 100 && Math.abs(v.panX) < 0.5 && Math.abs(v.panY) < 0.5) {
+      appState.imageView = normalizeImageView({ ...v, zoom: 1.5 });
+      applyImageView();
+      queueSave();
+    } else {
+      resetImageView(true);
+    }
+  });
+})();
+
+$("#options").addEventListener("click",event=>{
+  const button = event.target.closest("button[data-letter]");
+  if (button) toggleOption(button.dataset.letter);
+});
+$("#questionGrid").addEventListener("click",event=>{
+  if (isLearnMode()) {
+    if (event.target.closest("button[data-learn-id]")) {
+      showToast("Đang ở chế độ Học (Learn) — hoàn thành câu hiện tại để chuyển tiếp.");
+    }
+    return;
+  }
+  const button = event.target.closest("button[data-index]");
+  if (button) goTo(Number(button.dataset.index));
+});
+$("#questionGrid").addEventListener("wheel", event => {
+  const grid = $("#questionGrid");
+  if (Math.abs(event.deltaY) > Math.abs(event.deltaX) && grid.scrollWidth > grid.clientWidth) {
+    event.preventDefault();
+    grid.scrollLeft += event.deltaY;
+  }
+}, { passive: false });
+$("#toggleDockBtn").addEventListener("click", () => {
+  appState.dockCollapsed = !appState.dockCollapsed;
+  applyDockState();
+  if (!appState.dockCollapsed) {
+    const activeBtn = $("#questionGrid").querySelector(".qn.current");
+    if (activeBtn) activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+  queueSave();
+});
+$("#prevBtn").addEventListener("click",()=>{
+  if (!isLearnMode()) goTo(getActiveIndex()-1);
+});
+$("#nextBtn").addEventListener("click",()=>{
+  if (isLearnMode()) {
+    const learn = appState.learn;
+    if (learn.roundComplete || !learn.queue.length) {
+      openLearnRoundModal();
+    } else if (!learn.checked) {
+      checkLearnAnswer();
+    } else {
+      advanceLearnQueue();
+    }
+    return;
+  }
+  const items = getActiveItems();
+  const curIdx = getActiveIndex();
+  if (curIdx === items.length - 1 && isExamMode() && !appState.exam.submitted) {
+    submitExam(false);
+  } else {
+    goTo(curIdx + 1);
+  }
+});
+$("#filterSelect").addEventListener("change",event=>{
+  setActiveFilter(event.target.value);
+  renderQuestionGrid();
+  queueSave();
+});
+$("#editKeyBtn").addEventListener("click",()=>{
+  if (!appState.questions.length || isStrictExamInProgress() || isLearnMode()) return;
+  if (!appState.editKeyMode) {
+    appState.editKeyMode = true;
+    $("#helpModal").classList.remove("hidden");
+  } else {
+    appState.editKeyMode = false;
+    regradeAll();
+    queueSave();
+    showToast("Đã lưu đáp án chuẩn và chấm lại các câu đã làm.");
+  }
+  render();
+});
+$("#closeHelp").addEventListener("click",()=>$("#helpModal").classList.add("hidden"));
+$("#exportBtn").addEventListener("click",exportResults);
+$("#resetBtn").addEventListener("click",()=>{
+  const msg = isLearnMode()
+    ? "Học lại phiên Learn này từ đầu? Toàn bộ trạng thái thành thạo trong phiên sẽ được đặt lại."
+    : isExamMode()
+      ? "Làm lại đề thi này? Toàn bộ lựa chọn trong đề thi sẽ được xóa và thời gian được đặt lại."
+      : "Đặt lại toàn bộ lựa chọn đã làm? Đáp án chuẩn sẽ được giữ nguyên.";
+  if (confirm(msg)) clearAnswers();
+});
+
+function isAnyModalOpen() {
+  return !$("#examModal").classList.contains("hidden")
+    || !$("#examResultModal").classList.contains("hidden")
+    || !$("#learnModal").classList.contains("hidden")
+    || !$("#learnRoundModal").classList.contains("hidden")
+    || !$("#helpModal").classList.contains("hidden");
+}
+
+document.addEventListener("keydown",event=>{
+  if (event.key === "Escape" && isAnyModalOpen()) {
+    $("#examModal").classList.add("hidden");
+    $("#examResultModal").classList.add("hidden");
+    $("#learnModal").classList.add("hidden");
+    $("#learnRoundModal").classList.add("hidden");
+    $("#helpModal").classList.add("hidden");
+    return;
+  }
+  if (!appState.questions.length || isAnyModalOpen() || event.altKey || event.ctrlKey || event.metaKey) return;
+  const tag = document.activeElement?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (event.key === "ArrowRight" || event.key === " " || event.code === "Space") {
+    event.preventDefault();
+    if (isLearnMode()) {
+      const learn = appState.learn;
+      if (learn.roundComplete || !learn.queue.length) openLearnRoundModal();
+      else if (learn.checked) advanceLearnQueue();
+    } else {
+      goTo(getActiveIndex()+1);
+    }
+  } else if (event.key === "ArrowLeft") {
+    if (!isLearnMode()) { event.preventDefault(); goTo(getActiveIndex()-1); }
+  } else if (event.key === "+" || event.key === "=") {event.preventDefault();adjustImageZoom(0.1);}
+  else if (event.key === "-" || event.key === "_") {event.preventDefault();adjustImageZoom(-0.1);}
+  else if (event.key === "0") {event.preventDefault();resetImageView(true);}
+  else if (/^[1-7]$/.test(event.key)) {event.preventDefault();toggleOption(LETTERS[Number(event.key)-1]);}
+  else if (/^[a-g]$/i.test(event.key)) toggleOption(event.key.toUpperCase());
+});
+
+const dropzone = $("#dropzone");
+["dragenter","dragover"].forEach(name=>dropzone.addEventListener(name,event=>{
+  event.preventDefault();dropzone.classList.add("drag");
+}));
+["dragleave","drop"].forEach(name=>dropzone.addEventListener(name,event=>{
+  event.preventDefault();dropzone.classList.remove("drag");
+}));
+dropzone.addEventListener("drop",event=>{
+  const file = [...(event.dataTransfer?.files || [])].find(item=>item.name.toLowerCase().endsWith(".zip"));
+  if (file) importZip(file); else showToast("Hãy thả một file ZIP chứa ảnh.");
+});
+document.addEventListener("dragover",event=>event.preventDefault());
+document.addEventListener("drop",event=>{
+  if (!dropzone.contains(event.target)) {
+    event.preventDefault();
+    const file = [...(event.dataTransfer?.files || [])].find(item=>item.name.toLowerCase().endsWith(".zip"));
+    if (file) importZip(file);
+  }
+});
+
+window.addEventListener("beforeunload",()=>{
+  if (db && appState.questions.length) {
+    try {
+      const tx = db.transaction(STORE_NAME,"readwrite");
+      tx.objectStore(STORE_NAME).put(serializeState(),"state");
+    } catch (_) {}
+  }
+});
+
+initialize();
+</script>
+</body>
+</html>
